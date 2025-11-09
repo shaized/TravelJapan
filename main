@@ -1,0 +1,2945 @@
+
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>💻 JapanNavi V32.2 | Itinerary Final & Professional Design (FIXED)</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;600;700;800&display=swap" rel="stylesheet">
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    
+    <style>
+        /* ==================== GLOBAL STYLES V32.2 (Layout & Focus) ==================== */
+        :root {
+            --primary-color: #003366; /* Navy Blue (Headers/Base) */
+            --accent-color: #FF9800; /* Amber/Gold (Accent) - כתום בולט */
+            --dark-color: #333333; /* Dark Gray (Text) */
+            --bg-color: #FFFFFF; /* Clean White Background */
+            --light-bg: #F5F7FA; /* Light Blue-Gray Background (Cleaner) */
+            --card-bg: #FFFFFF;
+            --border-color: #E0E0E0;
+            
+            /* NAV COLORS V30.0 */
+            --nav-bg: #F8F8F8; 
+            --nav-text: var(--primary-color); 
+            --nav-hover: #E9ECEF; 
+            --nav-active: var(--primary-color); 
+            --nav-active-bg: #E0E7FF; 
+            --nav-border: #EEEEEE;
+
+            /* NEW: WEATHER COLORS V32.1 */
+            --weather-sun: #FFEB3B; /* Yellow for Sun */
+            --weather-rain: #90CAF9; /* Light Blue for Rain */
+            --weather-cloud: #CFD8DC; /* Light Gray for Cloud */
+        }
+        body {
+            /* שינוי גופן ל-Rubik - גופן ידידותי, נקי וקריא */
+            font-family: 'Rubik', sans-serif; 
+            background-color: var(--bg-color);
+            color: var(--dark-color);
+            margin: 0;
+            line-height: 1.6;
+            font-size: 16px;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            direction: rtl; 
+        }
+        
+        .full-width-container {
+            width: 100%;
+            margin: 0 auto;
+        }
+
+        /* HEADER */
+        header {
+            background-color: var(--bg-color);
+            color: var(--dark-color);
+            padding: 15px 0;
+            text-align: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            flex-shrink: 0;
+            border-bottom: 5px solid var(--primary-color);
+        }
+        header h1 {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: var(--primary-color); 
+            margin: 0;
+        }
+        
+        /* NAV BAR V31.0 */
+        nav {
+            background-color: var(--nav-bg); 
+            box-shadow: 0 1px 5px rgba(0,0,0,0.08); 
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            flex-shrink: 0;
+            border-bottom: 1px solid var(--nav-border);
+        }
+        .nav-container {
+            display: flex;
+            justify-content: center;
+            max-width: 1350px;
+            margin: 0 auto;
+            padding: 0 10px;
+        }
+        .nav-item {
+            position: relative;
+            border-left: 1px solid var(--nav-border); 
+        }
+        .nav-item:first-child { border-right: 1px solid var(--nav-border); }
+        .nav-tab {
+            background-color: var(--nav-bg);
+            color: var(--nav-text);
+            border: none;
+            padding: 15px 20px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: background-color 0.3s ease, color 0.3s ease;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+        }
+        .nav-tab:hover {
+            background-color: var(--nav-hover);
+            color: var(--primary-color);
+        }
+        .nav-tab.active {
+            background-color: var(--nav-active-bg); 
+            color: var(--nav-active); 
+            border-bottom: 4px solid var(--accent-color);
+        }
+        .nav-tab.active:hover {
+            background-color: var(--nav-active-bg);
+            color: var(--nav-active);
+        }
+        .nav-tab i {
+             margin-left: 8px;
+        }
+        
+        /* FIX: Remove old date tooltip which is now replaced by dropdown */
+        .date-tooltip {
+            display: none !important;
+        }
+
+        /* Dropdown Menu V32.0 (Now used for Date Selection) */
+        .dropdown-content {
+            display: none;
+            position: absolute;
+            background-color: #f9f9f9;
+            min-width: 180px;
+            box-shadow: 0 8px 16px 0 rgba(0,0,0,0.2);
+            z-index: 1;
+            right: 0; 
+            border-top: 3px solid var(--accent-color);
+            border-radius: 0 0 5px 5px;
+            overflow: hidden;
+            border: 1px solid var(--nav-border);
+        }
+        .nav-item:hover .dropdown-content {
+            display: block;
+        }
+        .dropdown-content button {
+            color: var(--dark-color);
+            padding: 12px 16px;
+            text-decoration: none;
+            display: block;
+            border: none;
+            background: none;
+            width: 100%;
+            text-align: right;
+            cursor: pointer;
+            font-size: 0.95rem;
+            transition: background-color 0.2s;
+            /* שימוש בגופן Rubik גם בפנים הדרופדאון */
+            font-family: 'Rubik', sans-serif; 
+        }
+        .dropdown-content button:hover {
+            background-color: var(--light-bg);
+            color: var(--primary-color);
+        }
+        .dropdown-content button i {
+             margin-left: 5px;
+             color: var(--accent-color);
+        }
+
+        
+        /* MAIN LAYOUT V31.0 */
+        .main-layout {
+            display: flex;
+            max-width: 1350px; 
+            padding: 20px;
+            margin: 0 auto;
+            flex-grow: 1;
+            gap: 20px; 
+        }
+        /* NEW: Timeline Full Width Styling - Default sidebars are 300px each, content is 750px max */
+        .main-layout.timeline-active {
+            max-width: none; 
+            padding: 20px 0; 
+            gap: 0; 
+        }
+        .main-layout.timeline-active .main-content {
+            flex: 1 1 100%; 
+            padding: 0 20px;
+            max-width: 1350px; 
+            margin: 0 auto;
+        }
+        .main-layout.timeline-active .sidebar-console,
+        .main-layout.timeline-active .sidebar-recommendations {
+            display: none; /* Hide sidebars for full-width timeline */
+        }
+
+        .main-content {
+            flex: 1 1 750px; 
+            padding-right: 0;
+        }
+        
+        .content-section {
+            display: none; 
+        }
+        .content-section.active {
+            display: block;
+        }
+        
+        /* SIDEBAR CONSOLE */
+        .sidebar-console, .sidebar-recommendations {
+            width: 300px;
+            flex-shrink: 0;
+            background-color: var(--bg-color); 
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            align-self: flex-start; 
+            position: sticky;
+            top: 70px; 
+            height: fit-content;
+            border: 1px solid var(--border-color);
+        }
+        .sidebar-console h3, .sidebar-recommendations h3 {
+             color: var(--primary-color);
+             border-bottom: 2px solid var(--accent-color);
+             padding-bottom: 5px;
+             margin-top: 0;
+             font-size: 1.2rem;
+        }
+        
+        .widget-item {
+             background-color: var(--card-bg); 
+             border-right: none;
+             color: var(--dark-color);
+             padding: 0 0 5px 0;
+             margin-bottom: 5px;
+             border-radius: 0;
+             font-weight: 400; 
+             font-size: 1rem;
+             position: relative;
+             padding-right: 20px;
+             line-height: 1.5;
+        }
+        
+        /* FIX 1: Removing the dot/bullet from sidebar list items */
+        .widget-item::before {
+            content: none; 
+            display: none;
+        }
+        
+        .widget-item i {
+             margin-left: 8px;
+             color: var(--accent-color); 
+        }
+        .hotel-link {
+             color: var(--primary-color);
+             text-decoration: underline;
+             font-weight: 600;
+             cursor: pointer; 
+        }
+        /* New styling for tips in sidebar */
+        .sidebar-tip {
+             font-size: 0.95rem;
+             margin-top: 5px;
+             padding-right: 5px;
+             border-right: 3px solid var(--primary-color);
+             background-color: #f0f8ff; /* Light blue background for tips */
+             padding: 5px 10px;
+             border-radius: 4px;
+        }
+
+        .sidebar-recommendations { order: 3; } 
+        
+        /* ATTRACTION CARD */
+        .itinerary-item {
+            border-radius: 12px;
+            margin-bottom: 25px;
+            background-color: var(--card-bg);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            transition: transform 0.3s, box-shadow 0.3s;
+            border-left: 6px solid var(--primary-color); 
+        }
+        
+        /* NEW: Hover effect for itinerary items */
+        .itinerary-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 30px rgba(0, 51, 102, 0.2); /* Deepened blue shadow for hover */
+        }
+
+        .activity-content { padding: 18px 25px; background-color: #FFFFFF; }
+        .activity-header h4 {
+            color: var(--primary-color);
+            font-weight: 700;
+            margin: 0;
+            font-size: 1.25rem;
+        }
+        .time-badge {
+            background-color: var(--accent-color);
+            color: #FFF;
+            padding: 6px 10px;
+            border-radius: 50px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            float: left; 
+        }
+        
+        /* Travel Time Indicator (חדש) */
+        .travel-time-indicator {
+            background-color: #00796B; /* Teal for transport */
+            color: #FFF;
+            padding: 6px 10px;
+            border-radius: 50px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            float: left; 
+            margin-left: 10px;
+        }
+
+        /* דירוג גוגל */
+        .google-rating {
+            font-size: 1rem;
+            color: var(--accent-color);
+            font-weight: 600;
+            display: block;
+            margin-top: 5px;
+            float: left;
+            margin-left: 15px; 
+        }
+        .google-rating i {
+             color: gold;
+             margin-left: 5px;
+        }
+        .activity-header::after { 
+            content: "";
+            display: table;
+            clear: both;
+        }
+        
+        /* מידע נוסף (כתובות) */
+        .attraction-details {
+            border-top: 1px solid var(--border-color);
+            padding-top: 15px;
+            margin-top: 15px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 10px;
+            font-size: 0.9rem;
+            color: #555;
+        }
+        .attraction-details a { 
+             color: var(--primary-color);
+             text-decoration: underline; 
+             font-weight: 600;
+             transition: color 0.2s;
+        }
+        .attraction-details a:hover {
+             color: var(--accent-color);
+        }
+
+        /* NEW: Cost and Transport Details */
+        .cost-info, .transport-info {
+            font-weight: 600;
+        }
+        .cost-info i {
+            color: #4CAF50; /* Green for money/cost */
+            margin-left: 5px;
+        }
+        .transport-info i {
+            color: #00796B; /* Teal for transport */
+            margin-left: 5px;
+        }
+        
+        /* NEW: Highlight bold text inside activities */
+        .day-content .itinerary-item .activity-content strong {
+            color: #00796B; /* Teal - for emphasis on important action/location */
+            font-weight: 800;
+        }
+        .restaurant-description strong {
+            color: #D32F2F; /* Deep Red for Food/Options */
+            font-weight: 700;
+        }
+        /* New class for restaurant locations */
+        .restaurant-location {
+            color: #D32F2F;
+            font-weight: 600;
+        }
+        /* NEW: Hours of Operation */
+        .hours-of-operation {
+            color: #00796B;
+            font-weight: 600;
+        }
+        .hours-of-operation i {
+            color: var(--accent-color);
+        }
+
+
+        .day-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 15px 20px;
+            background-color: var(--light-bg);
+            border-radius: 8px 8px 0 0;
+            margin-bottom: 0; 
+            cursor: pointer;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            transition: background-color 0.3s;
+            border-right: 5px solid var(--accent-color);
+        }
+        .day-header:hover {
+             background-color: #EAEFF5;
+        }
+        .day-header.expanded {
+            background-color: #E0E7FF;
+        }
+        
+        .day-title {
+            color: var(--primary-color);
+            font-weight: 700;
+            margin: 0;
+            font-size: 1.2rem;
+            display: flex;
+            align-items: center;
+        }
+        .day-title i {
+            margin-left: 10px;
+            color: var(--accent-color);
+        }
+        .day-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            font-size: 0.95rem;
+            font-weight: 600;
+        }
+        /* NEW: Weather Info Styling V32.1 */
+        .weather-info {
+             padding: 4px 10px;
+             border-radius: 20px;
+             color: var(--dark-color);
+        }
+        .weather-info i { margin-left: 5px; }
+        .sun-bg { background-color: var(--weather-sun); }
+        .rain-bg { background-color: var(--weather-rain); }
+        .cloud-bg { background-color: var(--weather-cloud); }
+        
+        /* Collapsible Content */
+        .day-content {
+             max-height: 0;
+             overflow: hidden;
+             transition: max-height 0.4s ease-out;
+             padding: 10px 20px;
+             border: 1px solid var(--border-color);
+             border-top: none;
+             margin-bottom: 25px;
+             background-color: #FDFDFD;
+             border-radius: 0 0 8px 8px;
+        }
+        
+        .collapse-icon {
+            font-size: 1.2rem;
+            color: var(--primary-color);
+            transition: transform 0.3s;
+        }
+        .day-header.expanded .collapse-icon {
+            transform: rotate(180deg);
+        }
+        
+        /* FOOD PAGE STYLES */
+        #food .itinerary-item {
+             transition: transform 0.3s, box-shadow 0.3s;
+             cursor: pointer;
+             border-left: 6px solid #FF5722; /* Food Orange */
+             margin-bottom: 15px;
+        }
+        /* NEW: Food Page Hover Effect */
+        #food .itinerary-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 25px rgba(255, 87, 34, 0.2); 
+            border-left: 6px solid var(--primary-color);
+        }
+        #food .itinerary-item:hover .activity-header h4 {
+             color: #FF5722; /* Change restaurant name color on hover */
+        }
+        #food .itinerary-item .google-rating {
+            transition: color 0.3s;
+        }
+        #food .itinerary-item:hover .google-rating {
+            color: var(--primary-color); /* Change rating color on hover */
+        }
+        #food .activity-header {
+             display: flex;
+             align-items: center;
+        }
+        #food .activity-header h4 {
+             flex-grow: 1;
+             font-size: 1.3rem;
+             font-weight: 700;
+             color: var(--primary-color);
+             margin: 0;
+             display: flex;
+             align-items: center;
+        }
+        #food .activity-header h4 i {
+             margin-left: 8px;
+             color: var(--accent-color);
+        }
+        #food .google-rating {
+             order: 2;
+             font-size: 1.1rem;
+             color: var(--accent-color);
+             margin-left: 0;
+             margin-right: 15px;
+             font-weight: 700;
+             display: flex;
+             align-items: center;
+             float: none;
+        }
+        #food .google-rating i {
+             color: gold;
+             margin-left: 5px;
+        }
+        .restaurant-description {
+            font-style: italic;
+            color: #666;
+            margin-top: 5px;
+            margin-bottom: 0;
+        }
+
+        /* NEW: Enhanced Transportation Page Styles */
+        #transportation .info-box {
+            padding: 30px;
+            margin-bottom: 25px;
+            border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            border-right: 8px solid var(--primary-color);
+            background-color: var(--light-bg);
+            transition: box-shadow 0.3s;
+        }
+        #transportation .info-box:hover {
+             box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+        }
+        #transportation .info-box h3 {
+            color: var(--primary-color);
+            font-size: 1.6rem;
+            border-bottom: 2px solid var(--accent-color);
+            padding-bottom: 10px;
+            margin-top: 0;
+        }
+        #transportation ul {
+            list-style: none;
+            padding-right: 0;
+        }
+        #transportation li {
+            position: relative;
+            padding-right: 35px;
+            margin-bottom: 15px;
+            line-height: 1.5;
+            font-size: 1.1rem;
+        }
+        #transportation li::before {
+            content: "\f058"; /* Check-circle icon */
+            font-family: "Font Awesome 6 Free";
+            font-weight: 900;
+            color: var(--primary-color); /* Change checkmark color */
+            position: absolute;
+            right: 0;
+            top: 0;
+            font-size: 1.4rem;
+        }
+        #transportation li strong {
+            color: var(--accent-color); /* Highlight key points */
+        }
+        
+        /* NEW: Enhanced Home Page Styling */
+        #home .itinerary-item {
+            background-color: var(--light-bg);
+            border-left: 6px solid var(--accent-color);
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+            margin-bottom: 20px;
+        }
+        #home h2 {
+            font-size: 2rem !important;
+            font-weight: 800;
+            color: var(--primary-color) !important;
+            border-bottom: 3px solid var(--accent-color) !important;
+            padding-bottom: 15px !important;
+        }
+        #home h3 {
+            margin-top: 20px !important;
+            color: var(--accent-color) !important;
+            font-weight: 700 !important;
+            border-bottom: 1px dashed var(--border-color);
+            padding-bottom: 5px;
+        }
+        #home ul {
+            list-style: none;
+            padding-right: 0;
+            margin-top: 15px;
+        }
+        #home .widget-item {
+            background-color: var(--card-bg); 
+            padding: 10px 15px;
+            border-right: 5px solid var(--primary-color);
+            margin-bottom: 8px;
+            border-radius: 6px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+            transition: transform 0.2s;
+        }
+        #home .widget-item:hover {
+            transform: translateX(-3px);
+        }
+        
+        /* NEW: Timeline Page Styles (לוחות זמנים) - Professional and Full Width - V32.2 Design Update */
+        #timeline h2 {
+            color: var(--primary-color);
+            font-size: 1.8rem;
+            margin-bottom: 20px;
+            border-bottom: 3px solid var(--accent-color);
+            padding-bottom: 10px;
+        }
+        
+        /* New Table Style for Timeline Macro */
+        .timeline-macro-table {
+            width: 100%;
+            border-collapse: separate; /* Changed to separate for rounded corners */
+            border-spacing: 0;
+            margin-top: 20px;
+            font-size: 0.95rem;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15); /* Stronger shadow */
+            border-radius: 10px; /* Added rounded corners */
+            overflow: hidden; /* Ensures borders/shadow don't break */
+        }
+        .timeline-macro-table th, .timeline-macro-table td {
+            border: none; /* Removed internal borders */
+            padding: 15px; /* Increased padding */
+            text-align: right;
+            border-bottom: 1px solid var(--border-color); /* Added subtle separator */
+        }
+        .timeline-macro-table th {
+            background-color: var(--primary-color);
+            color: white;
+            font-weight: 700;
+            font-size: 1.05rem;
+            position: sticky; /* Keep header visible on scroll */
+            top: 0;
+        }
+        .timeline-macro-table tr:nth-child(even) {
+            background-color: #F8F8F8; /* Lightly muted even rows */
+        }
+        .timeline-macro-table tr:nth-child(odd) {
+            background-color: var(--card-bg); /* White odd rows */
+        }
+        .timeline-macro-table tr:last-child td {
+             border-bottom: none; /* Remove border from last row */
+        }
+        .timeline-macro-table tr:hover {
+            background-color: #E0E7FF; /* Hover color */
+            cursor: pointer;
+        }
+        /* Color emphasis for key columns */
+        .timeline-macro-table td:nth-child(1) { font-weight: 700; color: var(--primary-color); }
+        .timeline-macro-table td:nth-child(3) { color: #D32F2F; font-weight: 700; } /* Cost column emphasis */
+        .timeline-macro-table td:nth-child(4) { color: #00796B; font-weight: 700; } /* Duration column emphasis */
+
+        .day-duration {
+            font-weight: 700;
+            color: var(--dark-color);
+        }
+        .long-day { color: #D32F2F; font-weight: 800; } /* Deep Red */
+        .medium-day { color: #FF9800; font-weight: 800; } /* Amber */
+        .relaxed-day { color: #4CAF50; font-weight: 800; } /* Green */
+        .short-day { color: #00796B; font-weight: 800; } /* Teal */
+        .travel-info {
+            font-size: 0.9rem;
+            color: #555;
+            margin-top: 5px;
+        }
+    </style>
+</head>
+<body>
+    
+    <header class="full-width-container">
+        <h1>💻 JapanNavi V32.2</h1>
+        <p>🗺️ הטיול שלכם ליפן - המסלול המקצועי</p>
+    </header>
+
+    <nav class="full-width-container">
+        <div class="nav-container">
+            <div class="nav-item"><button class="nav-tab active" onclick="showTab('home', 'ראשי', this)"><i class="fas fa-home"></i> ראשי</button></div>
+            <div class="nav-item"><button class="nav-tab" onclick="showTab('timeline', 'לוחות זמנים', this)"><i class="fas fa-calendar-alt"></i> לוחות זמנים</button></div>
+            
+            <div class="nav-item nav-city-item">
+                <button class="nav-tab" data-city="tokyo" data-date-range="17/4 - 23/4" onclick="showTab('tokyo', 'טוקיו', this)"><i class="fas fa-city"></i> טוקיו</button>
+                <div class="dropdown-content">
+                    <button onclick="scrollToDate('tokyo', '2024-04-17')"><i class="far fa-calendar-alt"></i> 17/4 - הגעה</button>
+                    <button onclick="scrollToDate('tokyo', '2024-04-18')"><i class="far fa-calendar-alt"></i> 18/4 - אסאקוסה</button>
+                    <button onclick="scrollToDate('tokyo', '2024-04-19')"><i class="far fa-calendar-alt"></i> 19/4 - שיבויה/שינג'וקו</button>
+                    <button onclick="scrollToDate('tokyo', '2024-04-20')"><i class="far fa-calendar-alt"></i> 20/4 - האראג'וקו/אקיהברה</button>
+                    <button onclick="scrollToDate('tokyo', '2024-04-21')"><i class="far fa-calendar-alt"></i> 21/4 - רופונגי/אודהיבה</button>
+                    <button onclick="scrollToDate('tokyo', '2024-04-22')"><i class="far fa-calendar-alt"></i> 22/4 - גינזה/אואנו</button>
+                </div>
+            </div>
+            
+            <div class="nav-item nav-city-item">
+                <button class="nav-tab" data-city="hakone" data-date-range="23/4 - 24/4" onclick="showTab('hakone', 'האקונה', this)"><i class="fas fa-mountain"></i> האקונה</button>
+                <div class="dropdown-content">
+                     <button onclick="scrollToDate('hakone', '2024-04-23')"><i class="far fa-calendar-alt"></i> 23/4 - הגעה/מוזיאון</button>
+                    <button onclick="scrollToDate('hakone', '2024-04-24')"><i class="far fa-calendar-alt"></i> 24/4 - לולאת האקונה</button>
+                </div>
+            </div>
+             
+             <div class="nav-item nav-city-item">
+                <button class="nav-tab" data-city="kyoto" data-date-range="24/4 - 29/4" onclick="showTab('kyoto', 'קיוטו', this)"><i class="fas fa-fan"></i> קיוטו/נארה</button>
+                <div class="dropdown-content">
+                     <button onclick="scrollToDate('kyoto', '2024-04-25')"><i class="far fa-calendar-alt"></i> 25/4 - קינקאקו-ג'י/גיוון</button>
+                    <button onclick="scrollToDate('kyoto', '2024-04-26')"><i class="far fa-calendar-alt"></i> 26/4 - נארה/נישיקי</button>
+                    <button onclick="scrollToDate('kyoto', '2024-04-27')"><i class="far fa-calendar-alt"></i> 27/4 - אראשיימה/אינארי</button>
+                    <button onclick="scrollToDate('kyoto', '2024-04-28')"><i class="far fa-calendar-alt"></i> 28/4 - קיומיזו-דרה/אוטסו</button>
+                </div>
+            </div>
+            
+            <div class="nav-item nav-city-item">
+                <button class="nav-tab" data-city="hiroshima" data-date-range="28/4 - 30/4" onclick="showTab('hiroshima', 'הירושימה', this)"><i class="fas fa-peace"></i> הירושימה</button>
+                 <div class="dropdown-content">
+                     <button onclick="scrollToDate('hiroshima', '2024-04-29')"><i class="far fa-calendar-alt"></i> 29/4 - מעבר/פארק השלום</button> <button onclick="scrollToDate('hiroshima', '2024-04-30')"><i class="far fa-calendar-alt"></i> 30/4 - מיאג'ימה</button>
+                    
+                </div>
+            </div>
+             
+             <div class="nav-item nav-city-item">
+                <button class="nav-tab" data-city="kobe" data-date-range="30/4 - 1/5" onclick="showTab('kobe', 'קובה', this)"><i class="fas fa-drum"></i> קובה</button>
+                <div class="dropdown-content">
+                     <button onclick="scrollToDate('kobe', '2024-05-01')"><i class="far fa-calendar-alt"></i> 1/5 - בשר קובה/המראה</button>
+                </div>
+            </div>
+
+             <div class="nav-item nav-city-item">
+                <button class="nav-tab" data-city="osaka" data-date-range="1/5 - 5/5" onclick="showTab('osaka', 'אוסקה', this)"><i class="fas fa-drum"></i> אוסקה</button>
+                <div class="dropdown-content">
+                     <button onclick="scrollToDate('osaka', '2024-05-02')"><i class="far fa-calendar-alt"></i> 2/5 - יו-אס-ג'יי (USJ)</button>
+                     <button onclick="scrollToDate('osaka', '2024-05-03')"><i class="far fa-calendar-alt"></i> 3/5 - טירת אוסקה/דוטונבורי</button>
+                    <button onclick="scrollToDate('osaka', '2024-05-04')"><i class="far fa-calendar-alt"></i> 4/5 - קניות/שינבשי</button>
+                    <button onclick="scrollToDate('osaka', '2024-05-05')"><i class="far fa-calendar-alt"></i> 5/5 - המראה</button>
+                </div>
+            </div>
+            
+            <div class="nav-item"><button class="nav-tab" onclick="showTab('food', 'אוכל', this)"><i class="fas fa-utensils"></i> אוכל</button></div>
+            <div class="nav-item"><button class="nav-tab" onclick="showTab('transportation', 'תחבורה', this)"><i class="fas fa-train"></i> תחבורה</button></div>
+        </div>
+    </nav>
+
+    <div class="main-layout">
+        
+        <aside class="sidebar-console">
+            <h3><i class="fas fa-info-circle"></i> מידע כללי</h3>
+            <div id="dynamic-info">
+                </div>
+            
+        </aside>
+
+        <main class="main-content">
+            
+            <section id="home" class="content-section active">
+                <div class="itinerary-item">
+                    <h2>ברוכים הבאים ל-JapanNavi!</h2>
+                    <p style="font-size: 1.1rem;">כאן תמצאו את כל המידע הדרוש לטיול המדהים שלכם ביפן. המסלול המפורט מחולק לפי ימים וערים. ניתן ללחוץ על כל יום בלוח הזמנים כדי לפתוח את פירוט האטרקציות לאותו יום.</p>
+                    <hr style="border: 0; border-top: 1px dashed var(--border-color); margin: 20px 0;">
+                    
+                    <h3><i class="fas fa-rocket"></i> סיכום הטיול:</h3>
+                    <ul>
+                        <li class="widget-item">תאריכי הטיול: <strong>17/4 (22:25 נחיתה)</strong> עד <strong>5/5 (23:45 המראה)</strong>.</li>
+                        <li class="widget-item"><strong>לינה טוקיו (17/4 - 23/4):</strong> Hotel Sunroute Ginza.</li>
+                        <li class="widget-item"><strong>לינה האקונה (23/4 - 24/4):</strong> Hakone Kowakien Hotel.</li>
+                        <li class="widget-item"><strong>לינה קיוטו (24/4 - 28/4):</strong> Miru Kyoto Nishiki.</li>
+                        <li class="widget-item"><strong>לינה הירושימה (28/4 - 30/4):</strong> Daiwa Roynet Hotel Hiroshima-Ekimae.</li>
+                        <li class="widget-item"><strong>לינה קובה (30/4 - 1/5):</strong> Kobe Meriken Park Oriental Hotel.</li>
+                        <li class="widget-item"><strong>לינה אוסקה (1/5 - 5/5):</strong> Hotel Forza Osaka Namba Dotonbori.</li>
+                        <li class="widget-item"><strong>הערה:</strong> עמוד "לוחות זמנים" בסרגל הראשי מסכם את כל המיקומים לפי ימים.</li>
+                    </ul>
+                </div>
+
+                <div class="itinerary-item" style="background-color: #e6f7ff; border-left-color: #007bff;">
+                    <h3><i class="fas fa-plane"></i> פרטי הטיסות (חברת Emirates)</h3>
+                    <ul>
+                        <li class="widget-item"><strong>טיסה הלוך (TLV ➝ NRT):</strong> יום ו', 17/4
+                            <ul>
+                                <li class="widget-item"><strong>חלק 1:</strong> ת"א (00:50) ➝ דובאי (05:10) | משך 3 שעות 20 דק' (flydubai EK2346)</li>
+                                <li class="widget-item"><strong>קונקשן בדובאי:</strong> 2 שעות 35 דק'</li>
+                                <li class="widget-item"><strong>חלק 2:</strong> דובאי (07:45) ➝ טוקיו האנדה HND (22:25) | משך 9 שעות 40 דק' (Emirates EK312)</li>
+                                <li class="widget-item"><strong>נחיתה בטוקיו:</strong> 22:25, 17 באפריל.</li>
+                            </ul>
+                        </li>
+                        <li class="widget-item"><strong>טיסה חזור (KIX ➝ TLV):</strong> יום ב', 5/5
+                            <ul>
+                                <li class="widget-item"><strong>חלק 1:</strong> אוסקה KIX (23:45) ➝ דובאי DXB (05:15, יום ג' 6/5) | משך 10 שעות 30 דק' (Emirates EK317)</li>
+                                <li class="widget-item"><strong>קונקשן בדובאי:</strong> 3 שעות 40 דק'</li>
+                                <li class="widget-item"><strong>חלק 2:</strong> דובאי (08:55) ➝ ת"א (11:30) | משך 3 שעות 35 דק' (flydubai EK2268)</li>
+                                <li class="widget-item"><strong>המראה מאוסקה:</strong> 23:45, 5 במאי.</li>
+                            </ul>
+                        </li>
+                    </ul>
+                </div>
+                
+                <div class="itinerary-item" style="background-color: #f0f8ff; border-left-color: #008080;">
+                    <h3><i class="fas fa-exclamation-triangle"></i> הערות ודגשים חשובים:</h3>
+                    <ul>
+                        <li class="widget-item"><strong> JR Pass:</strong> הטיול תוכנן ללא רכישת JR Pass. מחירי הנסיעות המשוערים ברכבת המהירה (שינקנסן) מחושבים לפי כרטיס רגיל (קו Nozomi מותר לשימוש).</li>
+                        <li class="widget-item"><strong>שבוע הזהב (Golden Week):</strong> הטיול נופל על תקופת שבוע הזהב (1 במאי עד 5 במאי). צפוי עומס רב במיוחד באתרי תיירות ובתחבורה הציבורית, וכן מחירי לינה גבוהים יותר באוסקה.</li>
+                        <li class="widget-item"><strong>נסיעות ארוכות:</strong> יש לקחת בחשבון מעבר מוקדם של מזוודות באמצעות שירות ה-<strong>Takuhaibin</strong> כדי להימנע מסחיבתן ברכבת המהירה (למשל, מטוקיו לקיוטו).</li>
+                    </ul>
+                </div>
+
+                <div class="itinerary-item" style="background-color: #e0fff0; border-left-color: #38c172;">
+                    <h3><i class="fas fa-check-circle"></i> צ'קליסט לפני הטיסה:</h3>
+                    <ul>
+                        <li class="widget-item"><strong>דרכון/ויזה:</strong> דרכון בתוקף (מעל 6 חודשים). לישראלים נדרש אישור כניסה מראש (Visit Japan Web). </li>
+                        <li class="widget-item"><strong>כרטיסי תחבורה:</strong> רכישת כרטיסי IC (Suica/Pasmo) בשדה התעופה או מראש.</li>
+                        <li class="widget-item"><strong>מזומן:</strong> הוצאת ין (YEN) ב-7-Eleven או Post Office. יפן עדיין מתבססת רבות על מזומן.</li>
+                        <li class="widget-item"><strong>eSIM / סים:</strong> רכישת eSIM או סים מקומי מראש לאינטרנט יציב.</li>
+                        <li class="widget-item"><strong>ביטוח נסיעות:</strong> ודאו כיסוי רפואי מקיף.</li>
+                    </ul>
+                </div>
+                
+                <div class="itinerary-item">
+                    <h3><i class="fas fa-mobile-alt"></i> אפליקציות וכלים חיוניים:</h3>
+                    <ul>
+                        <li class="widget-item"><strong>ניווט:</strong> <strong>Google Maps</strong> (לניווט כללי וזמני תחבורה מדויקים).</li>
+                        <li class="widget-item"><strong>תחבורה:</strong> <strong>Japan Travel by NAVITIME</strong> או <strong>HyperDia</strong> (למציאת קווי JR/שינקנסן).</li>
+                        <li class="widget-item"><strong>תשלום/תרגום:</strong> אפליקציות תשלום ניידות (למעט כרטיסי IC). אפליקציית תרגום (Google Translate / DeepL).</li>
+                        <li class="widget-item"><strong>הזמנת מסעדות:</strong> אתרים כמו <strong>Tabelog</strong> או <strong>Hot Pepper Gourmet</strong> (מומלץ למסעדות מבוקשות).</li>
+                        <li class="widget-item"><strong>מפות מטרו:</strong> מומלץ לשמור תמונה או קישור למפת המטרו המעודכנת של טוקיו.</li>
+                        <li class="widget-item"><strong>תחזית:</strong> אתרים רשמיים לתחזית מזג האוויר המקומי.</li>
+                    </ul>
+                    <h3><i class="fas fa-suitcase-rolling"></i> שירותים נוספים:</h3>
+                    <ul>
+                        <li class="widget-item"><strong>משלוח מזוודות (Takuhaibin):</strong> שירות יעיל למשלוח מזוודות בין בתי מלון (לוקח יום עסקים).</li>
+                        <li class="widget-item"><strong>כסף:</strong> יפן עדיין מתבססת רבות על מזומן, במיוחד במסעדות קטנות, מקדשים ובתי הארחה מסורתיים. הקפידו להוציא ין (YEN) מכספומטים ב-7-Eleven או ב-Japan Post.</li>
+                    </ul>
+                </div>
+                
+            </section>
+            
+            <section id="timeline" class="content-section">
+                <h2><i class="fas fa-calendar-alt"></i> סיכום לוחות זמנים (מאקרו)</h2>
+                <table class="timeline-macro-table">
+                    <thead>
+                        <tr>
+                            <th>יום ותאריך</th>
+                            <th>עיר ופעילות מרכזית</th>
+                            <th>עלות יומית משוערת (אטרקציות/נסיעות ארוכות)</th>
+                            <th>משך יום מוקצה (אטרקציות + ארוחות)</th>
+                            <th>אורך יום (אינדיקציה)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr onclick="scrollToDate('tokyo', '2024-04-17')">
+                            <td>17/4 (יום 1)</td>
+                            <td>טוקיו - הגעה/גינזה</td>
+                            <td>~3,500¥ (נסיעה מ-NRT)</td>
+                            <td class="day-duration">~2.5 שעות</td>
+                            <td class="short-day">קצר/רגוע</td>
+                        </tr>
+                        <tr onclick="scrollToDate('tokyo', '2024-04-18')">
+                            <td>18/4 (יום 2)</td>
+                            <td>טוקיו - אסאקוסה/אואנו</td>
+                            <td>~1,000¥ (כניסה למוזיאון)</td>
+                            <td class="day-duration">~8.5 שעות</td>
+                            <td class="relaxed-day">רגוע</td>
+                        </tr>
+                        <tr onclick="scrollToDate('tokyo', '2024-04-19')">
+                            <td>19/4 (יום 3)</td>
+                            <td>טוקיו - שיבויה/שינג'וקו</td>
+                            <td>~0¥ (תצפית חינם)</td>
+                            <td class="day-duration">~7.5 שעות</td>
+                            <td class="relaxed-day">רגוע</td>
+                        </tr>
+                        <tr onclick="scrollToDate('tokyo', '2024-04-20')">
+                            <td>20/4 (יום 4)</td>
+                            <td>טוקיו - האראג'וקו/אקיהברה</td>
+                            <td>~0¥</td>
+                            <td class="day-duration">~9.5 שעות</td>
+                            <td class="medium-day">בינוני</td>
+                        </tr>
+                        <tr onclick="scrollToDate('tokyo', '2024-04-21')">
+                            <td>21/4 (יום 5)</td>
+                            <td>טוקיו - רופונגי/אודהיבה + מריו קארט</td>
+                            <td>~11,500¥ (תצפית + מריו קארט ממוצע)</td>
+                            <td class="day-duration">~8.5 שעות</td>
+                            <td class="medium-day">בינוני</td>
+                        </tr>
+                        <tr onclick="scrollToDate('tokyo', '2024-04-22')">
+                            <td>22/4 (יום 6)</td>
+                            <td>טוקיו - גינזה/פרידה + TEAM LAB</td>
+                            <td>~3,200¥ (כניסה למוזיאון)</td>
+                            <td class="day-duration">~7.0 שעות</td>
+                            <td class="relaxed-day">רגוע</td>
+                        </tr>
+                        <tr onclick="scrollToDate('hakone', '2024-04-23')">
+                            <td>23/4 (יום 7)</td>
+                            <td>האקונה - מעבר ומרחצאות</td>
+                            <td>~13,000¥ (שינקנסן + אונסן)</td>
+                            <td class="day-duration">~4.0 שעות (בנוסף לנסיעה של 2.5 שעות)</td>
+                            <td class="medium-day">בינוני (בגלל הנסיעה)</td>
+                        </tr>
+                        <tr onclick="scrollToDate('hakone', '2024-04-24')">
+                            <td>24/4 (יום 8)</td>
+                            <td>האקונה - הלולאה ומעבר לקיוטו</td>
+                            <td>~14,500¥ (האקונה פאס/כרטיסים + שינקנסן)</td>
+                            <td class="day-duration">~7.0 שעות (בנוסף לנסיעה של 3 שעות)</td>
+                            <td class="long-day">ארוך (בגלל המעבר)</td>
+                        </tr>
+                        <tr onclick="scrollToDate('kyoto', '2024-04-25')">
+                            <td>25/4 (יום 9)</td>
+                            <td>קיוטו - קינקאקו-ג'י, גיוון</td>
+                            <td>~500¥ (כניסה למקדש)</td>
+                            <td class="day-duration">~9.0 שעות</td>
+                            <td class="medium-day">בינוני</td>
+                        </tr>
+                        <tr onclick="scrollToDate('kyoto', '2024-04-26')">
+                            <td>26/4 (יום 10)</td>
+                            <td>קיוטו - נארה ושוק נישיקי</td>
+                            <td>~1,000¥ (רכבת לנארה + כניסה)</td>
+                            <td class="day-duration">~8.0 שעות</td>
+                            <td class="medium-day">בינוני</td>
+                        </tr>
+                        <tr onclick="scrollToDate('kyoto', '2024-04-27')">
+                            <td>27/4 (יום 11)</td>
+                            <td>קיוטו - אראשיימה ואינארי</td>
+                            <td>~650¥ (רכבת נופית)</td>
+                            <td class="day-duration">~11.5 שעות</td>
+                            <td class="long-day">ארוך</td>
+                        </tr>
+                        <tr onclick="scrollToDate('kyoto', '2024-04-28')">
+                            <td>28/4 (יום 12)</td>
+                            <td>קיוטו - קיומיזו-דרה ומעבר להירושימה</td>
+                            <td>~14,000¥ (כניסה למקדש + שינקנסן)</td>
+                            <td class="day-duration">~7.5 שעות (כולל מעבר)</td>
+                            <td class="long-day">ארוך</td>
+                        </tr>
+                        <tr onclick="scrollToDate('hiroshima', '2024-04-29')">
+                            <td>29/4 (יום 13)</td>
+                            <td>הירושימה - פארק השלום וגן Shukkei-en</td>
+                            <td>~200¥ (כניסה למוזיאון)</td>
+                            <td class="day-duration">~8.5 שעות</td>
+                            <td class="medium-day">בינוני</td>
+                        </tr>
+                        <tr onclick="scrollToDate('hiroshima', '2024-04-30')">
+                            <td>30/4 (יום 14)</td>
+                            <td>הירושימה - מיאג'ימה ומעבר לקובה</td>
+                            <td>~1,000¥ (רכבל) + ~3,500¥ (שינקנסן)</td>
+                            <td class="day-duration">~10.0 שעות (כולל נסיעה של 1.5 שעות)</td>
+                            <td class="long-day">ארוך (בגלל המעבר)</td>
+                        </tr>
+                        <tr onclick="scrollToDate('kobe', '2024-05-01')">
+                            <td>1/5 (יום 15)</td>
+                            <td>קובה - בקר קובה ונמל מריכן (מעבר לאוסקה)</td>
+                            <td>~5,500¥ (ארוחת צהריים + מעבר)</td>
+                            <td class="day-duration">~8.0 שעות (כולל מעבר)</td>
+                            <td class="medium-day">בינוני</td>
+                        </tr>
+                        <tr onclick="scrollToDate('osaka', '2024-05-02')">
+                            <td>2/5 (יום 16)</td>
+                            <td>אוסקה - יו-אס-ג'יי (USJ)</td>
+                            <td>~10,000¥ (כרטיס כניסה ממוצע)</td>
+                            <td class="day-duration">~9.0 שעות</td>
+                            <td class="long-day">ארוך (פארק שעשועים)</td>
+                        </tr>
+                        <tr onclick="scrollToDate('osaka', '2024-05-03')">
+                            <td>3/5 (יום 17)</td>
+                            <td>אוסקה - טירה ודוטונבורי</td>
+                            <td>~600¥ (כניסה לטירה)</td>
+                            <td class="day-duration">~8.5 שעות</td>
+                            <td class="medium-day">בינוני</td>
+                        </tr>
+                        <tr onclick="scrollToDate('osaka', '2024-05-04')">
+                            <td>4/5 (יום 18)</td>
+                            <td>אוסקה - שינבשי/קניות/אוכל</td>
+                            <td>~900¥ (כניסה לצוטנקאקו)</td>
+                            <td class="day-duration">~7.0 שעות</td>
+                            <td class="relaxed-day">רגוע</td>
+                        </tr>
+                        <tr onclick="scrollToDate('osaka', '2024-05-05')">
+                            <td>5/5 (יום 19)</td>
+                            <td>אוסקה - המראה</td>
+                            <td>~1,500¥ (רכבת ל-KIX)</td>
+                            <td class="day-duration">~5.5 שעות</td>
+                            <td class="short-day">קצר/רגוע</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </section>
+            
+            <section id="tokyo" class="content-section">
+                <h2><i class="fas fa-city"></i> טוקיו - מסלול מפורט (17/4 - 23/4)</h2>
+                
+                <div class="day-header" onclick="toggleDayContent(this)" aria-expanded="false" data-date="2024-04-17" id="day-tokyo-2024-04-17">
+                    <h3 class="day-title"><i class="far fa-calendar-alt"></i> יום 1: 17/4 | נחיתה והתמקמות</h3>
+                    <div class="day-info">
+                         <span class="weather-info sun-bg"><i class="fas fa-sun"></i> 20°C | שמשי</span>
+                        <i class="fas fa-angle-down collapse-icon"></i>
+                    </div>
+                </div>
+                <div class="day-content">
+                    <div class="itinerary-item">
+                        <div class="activity-content">
+                            <div class="activity-header">
+                                <h4><i class="fas fa-plane-arrival"></i> נחיתה והגעה למלון</h4>
+                                <span class="time-badge">22:25 - 00:30+</span> 
+                            </div>
+                            <p>נחיתה בנאריטה (NRT). לאחר מכן נסיעה ברכבת (Narita Express או Skyliner) לאזור טוקיו. לינה ב-<strong>Hotel Sunroute Ginza</strong>.</p>
+                            <div class="attraction-details">
+                                <span class="cost-info"><i class="fas fa-yen-sign"></i> עלות: כ-3,500¥ לאדם (רכבת)</span>
+                                <span class="transport-info"><i class="fas fa-bus"></i> הגעה: רכבת מהירה Narita Express או Keisei Skyliner</span>
+                                <span><i class="fas fa-link"></i> <a href="https://www.google.com/maps/search/?api=1&query=Hotel+Sunroute+Ginza" target="_blank">ניווט למלון</a></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="day-header" onclick="toggleDayContent(this)" aria-expanded="false" data-date="2024-04-18" id="day-tokyo-2024-04-18">
+                    <h3 class="day-title"><i class="far fa-calendar-alt"></i> יום 2: 18/4 | טוקיו - אסאקוסה ואואנו</h3>
+                    <div class="day-info">
+                         <span class="weather-info sun-bg"><i class="fas fa-sun"></i> 22°C | בהיר</span>
+                        <i class="fas fa-angle-down collapse-icon"></i>
+                    </div>
+                </div>
+                <div class="day-content">
+                    <div class="itinerary-item">
+                        <div class="activity-content">
+                            <div class="activity-header">
+                                <h4><i class="fas fa-torii-gate"></i> מקדש סנסו-ג'י (Senso-ji)</h4>
+                                <span class="time-badge">10:00 - 12:30</span> 
+                                <span class="google-rating"><i class="fas fa-star"></i> 4.5/5</span>
+                            </div>
+                            <p>המקדש העתיק והמפורסם ביותר בטוקיו. כדאי להתחיל משער <strong>קאמינרימון</strong>.</p>
+                            <div class="attraction-details">
+                                <span class="cost-info"><i class="fas fa-yen-sign"></i> עלות: חינם</span>
+                                <span class="transport-info"><i class="fas fa-bus"></i> הגעה: קו המטרו Ginza (G19) או Asakusa (A18)</span>
+                                <span><i class="fas fa-map-marker-alt"></i> 2 Chome-3-1 Asakusa, Taito City, Tokyo</span>
+                                <span><i class="far fa-clock"></i> שעות פעילות: <strong>פתוח תמיד, אולם ראשי: 6:00 - 17:00</strong></span>
+                                <span><i class="fas fa-link"></i> <a href="https://www.google.com/maps/search/?api=1&query=Tokyo+Metropolitan+Government+Building" target="_blank">ניווט במפה</a></span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="itinerary-item">
+                        <div class="activity-content">
+                            <div class="activity-header">
+                                <h4><i class="fas fa-utensils"></i> צהריים: Afuri Ramen</h4>
+                                <span class="time-badge">12:30 - 13:30</span> 
+                                <span class="travel-time-indicator"><i class="fas fa-walking"></i> הליכה 10 דק'</span> <span class="google-rating"><i class="fas fa-star"></i> 4.4/5</span>
+                            </div>
+                            <p class="restaurant-description">ראמן ייחודי עם מרק צח בטעם יוזו (לימון יפני). יש סניף קרוב לאסאקוסה.</p>
+                            <div class="attraction-details">
+                                <span class="cost-info"><i class="fas fa-yen-sign"></i> עלות: כ-1,100¥ - 1,500¥ לאדם</span>
+                                <span class="transport-info"><i class="fas fa-bus"></i> הגעה: תחנת Asakusa/Taito</span>
+                                <span class="hours-of-operation"><i class="far fa-clock"></i> שעות פעילות: <strong>11:00 - 23:00</strong></span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="itinerary-item">
+                        <div class="activity-content">
+                            <div class="activity-header">
+                                <h4><i class="fas fa-tree"></i> פארק אואנו ומוזיאון טוקיו הלאומי</h4>
+                                <span class="time-badge">14:30 - 17:30</span> 
+                                <span class="travel-time-indicator"><i class="fas fa-subway"></i> מטרו 15 דק'</span> <span class="google-rating"><i class="fas fa-star"></i> 4.4/5</span>
+                            </div>
+                            <p>פארק גדול המאכלס מספר מוזיאונים. ניתן לבחור לבקר במוזיאון טוקיו הלאומי, גן החיות או פשוט לטייל בפארק.</p>
+                            <div class="attraction-details">
+                                <span class="cost-info"><i class="fas fa-yen-sign"></i> עלות: כ-1,000¥ (כניסה למוזיאון)</span>
+                                <span class="transport-info"><i class="fas fa-bus"></i> הגעה: קו JR Yamanote או המטרו Ginza/Hibiya (תחנת Ueno)</span>
+                                <span><i class="fas fa-map-marker-alt"></i> Ueno Park, Taito City, Tokyo</span>
+                                <span><i class="far fa-clock"></i> שעות פעילות: <strong>פתוח תמיד, מוזיאון: 9:30 - 17:00</strong></span>
+                            </div>
+                        </div>
+                    </div>
+                     
+                    <div class="itinerary-item">
+                        <div class="activity-content">
+                            <div class="activity-header">
+                                <h4><i class="fas fa-utensils"></i> ערב: Maguro mart (טונה)</h4>
+                                <span class="time-badge">19:30 - 21:00</span> 
+                                <span class="travel-time-indicator"><i class="fas fa-subway"></i> מטרו 20 דק'</span> <span class="google-rating"><i class="fas fa-star"></i> 4.6/5</span>
+                            </div>
+                            <p class="restaurant-description">מסעדה המתמחה ב<strong>טונה (מגורו)</strong> במגוון חיתוכים ובמחירים מעולים.</p>
+                            <div class="attraction-details">
+                                <span class="cost-info"><i class="fas fa-yen-sign"></i> עלות: כ-2,500¥ - 5,000¥ לאדם</span>
+                                <span class="transport-info"><i class="fas fa-bus"></i> הגעה: קרוב לאזור אואנו/גינזה.</span>
+                                <span class="hours-of-operation"><i class="far fa-clock"></i> שעות פעילות: <strong>17:00 - 23:00</strong></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="day-header" onclick="toggleDayContent(this)" aria-expanded="false" data-date="2024-04-19" id="day-tokyo-2024-04-19">
+                    <h3 class="day-title"><i class="far fa-calendar-alt"></i> יום 3: 19/4 | טוקיו - שיבויה ושינג'וקו</h3>
+                    <div class="day-info">
+                         <span class="weather-info cloud-bg"><i class="fas fa-cloud"></i> 20°C | מעונן</span>
+                        <i class="fas fa-angle-down collapse-icon"></i>
+                    </div>
+                </div>
+                <div class="day-content">
+                    <div class="itinerary-item">
+                        <div class="activity-content">
+                            <div class="activity-header">
+                                <h4><i class="fas fa-crosshairs"></i> מעבר החציה של שיבויה והצ'יקו</h4>
+                                <span class="time-badge">10:00 - 12:00</span> 
+                                <span class="google-rating"><i class="fas fa-star"></i> 4.7/5</span>
+                            </div>
+                            <p>מעבר החציה המפורסם בעולם. מומלץ לצפות בו מלמעלה (למשל מ-Starbucks או מגג ה-Magnet).</p>
+                            <div class="attraction-details">
+                                <span class="cost-info"><i class="fas fa-yen-sign"></i> עלות: חינם</span>
+                                <span class="transport-info"><i class="fas fa-bus"></i> הגעה: קו JR Yamanote, Ginza, Hanzomon (תחנת Shibuya)</span>
+                                <span><i class="fas fa-map-marker-alt"></i> Shibuya Crossing, Tokyo</span>
+                                <span class="hours-of-operation"><i class="far fa-clock"></i> שעות פעילות: <strong>פתוח תמיד</strong></span>
+                                <span><i class="fas fa-link"></i> <a href="https://www.google.com/maps/search/?api=1&query=Tokyo+Metropolitan+Government+Building" target="_blank">ניווט במפה</a></span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                     <div class="itinerary-item">
+                        <div class="activity-content">
+                            <div class="activity-header">
+                                <h4><i class="fas fa-utensils"></i> צהריים: Gyuktsu motomura (שניצל בקר)</h4>
+                                <span class="time-badge">12:30 - 13:30</span> 
+                                <span class="travel-time-indicator"><i class="fas fa-walking"></i> הליכה 5 דק'</span> <span class="google-rating"><i class="fas fa-star"></i> 4.3/5</span>
+                            </div>
+                            <p class="restaurant-description">מסעדה המגישה <strong>גיו-קאטסו (שניצל בקר) יפני</strong> הנצלה קלות על אבן חמה.</p>
+                            <div class="attraction-details">
+                                <span class="cost-info"><i class="fas fa-yen-sign"></i> עלות: כ-1,500¥ - 2,500¥ לאדם</span>
+                                <span class="transport-info"><i class="fas fa-bus"></i> הגעה: קרוב לתחנת Shibuya/Shinjuku</span>
+                                <span class="hours-of-operation"><i class="far fa-clock"></i> שעות פעילות: <strong>11:00 - 23:00</strong></span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="itinerary-item">
+                        <div class="activity-content">
+                            <div class="activity-header">
+                                <h4><i class="fas fa-building"></i> בניין ממשלת מטרופולין טוקיו (תצפית)</h4>
+                                <span class="time-badge">14:30 - 16:30</span> 
+                                <span class="travel-time-indicator"><i class="fas fa-subway"></i> רכבת 20 דק'</span> <span class="google-rating"><i class="fas fa-star"></i> 4.4/5</span>
+                            </div>
+                            <p>תצפית פנורמית חינמית על כל טוקיו (במזג אוויר טוב ניתן לראות את הר פוג'י).</p>
+                            <div class="attraction-details">
+                                <span class="cost-info"><i class="fas fa-yen-sign"></i> עלות: חינם</span>
+                                <span class="transport-info"><i class="fas fa-bus"></i> הגעה: קו Toei Oedo (תחנת Tochomae) או הליכה מ-JR Shinjuku</span>
+                                <span><i class="fas fa-map-marker-alt"></i> 2 Chome-8-1 Nishishinjuku, Shinjuku City, Tokyo</span>
+                                <span class="hours-of-operation"><i class="far fa-clock"></i> שעות פעילות: <strong>9:30 - 22:00</strong></span>
+                                <span><i class="fas fa-link"></i> <a href="https://www.google.com/maps/search/?api=1&query=Tokyo+Metropolitan+Government+Building" target="_blank">ניווט במפה</a></span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="itinerary-item">
+                        <div class="activity-content">
+                            <div class="activity-header">
+                                <h4><i class="fas fa-wine-glass-alt"></i> ארוחת ערב/דרינק: Bar centifolia (קוקטיילים)</h4>
+                                <span class="time-badge">19:30</span> 
+                                <span class="travel-time-indicator"><i class="fas fa-walking"></i> הליכה 10 דק'</span> <span class="google-rating"><i class="fas fa-star"></i> 4.6/5</span>
+                            </div>
+                            <p class="restaurant-description">בר קוקטיילים יוקרתי ומפורסם בשינג'וקו, מומלץ לחובבי האלכוהול.</p>
+                            <div class="attraction-details">
+                                <span class="cost-info"><i class="fas fa-yen-sign"></i> עלות: כ-3,000¥ - 6,000¥ (כולל דמי שירות)</span>
+                                <span class="transport-info"><i class="fas fa-bus"></i> הגעה: מונית/מטרו Shinjuku</span>
+                                <span class="hours-of-operation"><i class="far fa-clock"></i> שעות פעילות: <strong>18:00 - 02:00</strong></span>
+                                <span><i class="fas fa-link"></i> <a href="https://www.google.com/maps/search/?api=1&query=Tokyo+Metropolitan+Government+Building" target="_blank">ניווט במפה</a></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="day-header" onclick="toggleDayContent(this)" aria-expanded="false" data-date="2024-04-20" id="day-tokyo-2024-04-20">
+                    <h3 class="day-title"><i class="far fa-calendar-alt"></i> יום 4: 20/4 | טוקיו - תרבות ופופ (האראג'וקו/אקיהברה)</h3>
+                    <div class="day-info">
+                         <span class="weather-info sun-bg"><i class="fas fa-sun"></i> 24°C | בהיר</span>
+                        <i class="fas fa-angle-down collapse-icon"></i>
+                    </div>
+                </div>
+                <div class="day-content">
+                    <div class="itinerary-item">
+                        <div class="activity-content">
+                            <div class="activity-header">
+                                <h4><i class="fas fa-leaf"></i> מקדש מייג'י (Meiji Jingu)</h4>
+                                <span class="time-badge">09:30 - 11:30</span> 
+                                <span class="google-rating"><i class="fas fa-star"></i> 4.6/5</span>
+                            </div>
+                            <p>מקדש שינטו המוקדש לקיסר מייג'י ומוקף ביער עבות. כניסה דרך שער טורי ענק.</p>
+                            <div class="attraction-details">
+                                <span class="cost-info"><i class="fas fa-yen-sign"></i> עלות: חינם</span>
+                                <span class="transport-info"><i class="fas fa-bus"></i> הגעה: קו JR Yamanote (תחנת Harajuku)</span>
+                                <span><i class="fas fa-map-marker-alt"></i> 1-1 Yoyogikamizonochō, Shibuya City, Tokyo</span>
+                                <span class="hours-of-operation"><i class="far fa-clock"></i> שעות פעילות: <strong>4:00 - 18:00 (משתנה)</strong></span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="itinerary-item">
+                        <div class="activity-content">
+                            <div class="activity-header">
+                                <h4><i class="fas fa-shopping-bag"></i> האראג'וקו (Takeshita Street)</h4>
+                                <span class="time-badge">11:30 - 14:00</span> 
+                                <span class="travel-time-indicator"><i class="fas fa-walking"></i> הליכה 5 דק'</span> <span class="google-rating"><i class="fas fa-star"></i> 4.4/5</span>
+                            </div>
+                            <p>רחוב ראשי מלא בטרנדים, אופנת רחוב צבעונית ומאכלים מיוחדים (קרפים).</p>
+                            <div class="attraction-details">
+                                <span class="cost-info"><i class="fas fa-yen-sign"></i> עלות: חינם (קניות לפי רצון)</span>
+                                <span class="transport-info"><i class="fas fa-bus"></i> הגעה: קו JR Yamanote (תחנת Harajuku) - יציאה מנגד למקדש</span>
+                                <span><i class="fas fa-map-marker-alt"></i> Takeshita Street, Harajuku, Tokyo</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="itinerary-item">
+                        <div class="activity-content">
+                            <div class="activity-header">
+                                <h4><i class="fas fa-gamepad"></i> רובע אקיהברה (Akihabara)</h4>
+                                <span class="time-badge">15:30 - 19:30</span> 
+                                <span class="travel-time-indicator"><i class="fas fa-subway"></i> רכבת 30 דק'</span> <span class="google-rating"><i class="fas fa-star"></i> 4.3/5</span>
+                            </div>
+                            <p>בירת האנימה, מנגה, אלקטרוניקה וגיימינג. כדאי לבקר בחנויות כמו Yodobashi Camera, Gigo Arcade וחנויות אספנות.</p>
+                            <div class="attraction-details">
+                                <span class="cost-info"><i class="fas fa-yen-sign"></i> עלות: חינם (כניסה למשחקיות בתוספת תשלום)</span>
+                                <span class="transport-info"><i class="fas fa-bus"></i> הגעה: קו JR Yamanote או Hibiya Line (תחנת Akihabara)</span>
+                                <span><i class="fas fa-map-marker-alt"></i> Akihabara, Chiyoda City, Tokyo</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="itinerary-item">
+                        <div class="activity-content">
+                            <div class="activity-header">
+                                <h4><i class="fas fa-utensils"></i> ערב: han no daidokoro shibuya (אומקאסה A5)</h4>
+                                <span class="time-badge">19:30</span> 
+                                <span class="travel-time-indicator"><i class="fas fa-subway"></i> רכבת 20 דק'</span> <span class="google-rating"><i class="fas fa-star"></i> 4.5/5</span>
+                            </div>
+                            <p class="restaurant-description">מסעדת ברביקיו יפני (יאקיניקו) עם <strong>בשר וואגיו A5 איכותי</strong> (מסלול אומקאסה). מומלץ להזמין מראש.</p>
+                            <div class="attraction-details">
+                                <span class="cost-info"><i class="fas fa-yen-sign"></i> עלות: כ-8,000¥ - 15,000¥ לאדם</span>
+                                <span class="transport-info"><i class="fas fa-bus"></i> הגעה: קרוב לשיבויה.</span>
+                                <span class="hours-of-operation"><i class="far fa-clock"></i> שעות פעילות: <strong>17:00 - 24:00</strong></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="day-header" onclick="toggleDayContent(this)" aria-expanded="false" data-date="2024-04-21" id="day-tokyo-2024-04-21">
+                    <h3 class="day-title"><i class="far fa-calendar-alt"></i> יום 5: 21/4 | טוקיו - רופונגי ואודהיבה + מריו קארט</h3>
+                    <div class="day-info">
+                         <span class="weather-info rain-bg"><i class="fas fa-cloud-rain"></i> 18°C | גשם קל</span>
+                        <i class="fas fa-angle-down collapse-icon"></i>
+                    </div>
+                </div>
+                <div class="day-content">
+                    <div class="itinerary-item">
+                        <div class="activity-content">
+                            <div class="activity-header">
+                                <h4><i class="fas fa-eye"></i> Roppongi Hills / Mori Art Museum</h4>
+                                <span class="time-badge">10:00 - 12:30</span> 
+                                <span class="google-rating"><i class="fas fa-star"></i> 4.4/5</span>
+                            </div>
+                            <p>תצפית עירונית מרהיבה מה-Tokyo City View וביקור במוזיאון לאמנות (אם רלוונטי). מתחם יוקרתי עם חנויות יוקרה.</p>
+                            <div class="attraction-details">
+                                <span class="cost-info"><i class="fas fa-yen-sign"></i> עלות: כ-2,000¥ - 2,500¥ (תצפית/מוזיאון)</span>
+                                <span class="transport-info"><i class="fas fa-bus"></i> הגעה: קו המטרו Hibiya Line או Toei Oedo (תחנת Roppongi)</span>
+                                <span><i class="fas fa-map-marker-alt"></i> Roppongi Hills Mori Tower, Minato City, Tokyo</span>
+                                <span class="hours-of-operation"><i class="far fa-clock"></i> שעות פעילות: <strong>10:00 - 23:00</strong></span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="itinerary-item">
+                        <div class="activity-content">
+                            <div class="activity-header">
+                                <h4><i class="fas fa-robot"></i> אודהיבה (Odaiba)</h4>
+                                <span class="time-badge">13:30 - 17:30</span> 
+                                <span class="travel-time-indicator"><i class="fas fa-subway"></i> מטרו 25 דק'</span> <span class="google-rating"><i class="fas fa-star"></i> 4.5/5</span>
+                            </div>
+                            <p>אי מלאכותי עם פסל החירות, פסל גנדאם, גשר הקשת בענן (Rainbow Bridge) ומרכזי קניות.</p>
+                            <div class="attraction-details">
+                                <span class="cost-info"><i class="fas fa-yen-sign"></i> עלות: חינם</span>
+                                <span class="transport-info"><i class="fas fa-bus"></i> הגעה: קו רכבת ללא נהג (Yurikamome Line) או קו Rinkai Line</span>
+                                <span><i class="fas fa-map-marker-alt"></i> Daiba, Minato City, Tokyo</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="itinerary-item">
+                        <div class="activity-content">
+                            <div class="activity-header">
+                                <h4><i class="fas fa-car-side"></i> פעילות ערב: מריו קארט רחוב (Street Kart)</h4>
+                                <span class="time-badge">19:30 - 21:30</span> 
+                                <span class="travel-time-indicator"><i class="fas fa-bus"></i> רכבת 40 דק'</span> <span class="google-rating"><i class="fas fa-star"></i> 4.5/5</span>
+                            </div>
+                            <p>חוויה ייחודית של נהיגה בקארטינג ברחובות טוקיו, מחופשים לדמויות מריו קארט. <strong>נדרש רישיון נהיגה בינלאומי.</strong></p>
+                            <div class="attraction-details">
+                                <span class="cost-info"><i class="fas fa-yen-sign"></i> עלות: כ-9,000¥ - 15,000¥ (תלוי במסלול)</span>
+                                <span class="transport-info"><i class="fas fa-bus"></i> הגעה: הסניפים בדרך כלל קרובים לתחנות שינג'וקו או שיבויה</span>
+                                <span class="hours-of-operation"><i class="far fa-clock"></i> שעות פעילות: <strong>10:00 - 22:00</strong></span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="itinerary-item">
+                        <div class="activity-content">
+                            <div class="activity-header">
+                                <h4><i class="fas fa-utensils"></i> ערב: PST Roppongi (פיצה)</h4>
+                                <span class="time-badge">21:30</span> 
+                                <span class="travel-time-indicator"><i class="fas fa-subway"></i> מטרו 25 דק'</span> <span class="google-rating"><i class="fas fa-star"></i> 4.4/5</span>
+                            </div>
+                            <p class="restaurant-description">מסעדת פיצה נאפוליטנית מפורסמת ברופונגי.</p>
+                            <div class="attraction-details">
+                                <span class="cost-info"><i class="fas fa-yen-sign"></i> עלות: כ-2,500¥ - 4,000¥ לאדם</span>
+                                <span class="transport-info"><i class="fas fa-bus"></i> הגעה: קרוב לרופונגי</span>
+                                <span class="hours-of-operation"><i class="far fa-clock"></i> שעות פעילות: <strong>11:30 - 22:30</strong></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="day-header" onclick="toggleDayContent(this)" aria-expanded="false" data-date="2024-04-22" id="day-tokyo-2024-04-22">
+                    <h3 class="day-title"><i class="far fa-calendar-alt"></i> יום 6: 22/4 | טוקיו - גינזה, TEAM LAB ופרידה</h3>
+                    <div class="day-info">
+                         <span class="weather-info cloud-bg"><i class="fas fa-cloud"></i> 20°C | מעונן</span>
+                        <i class="fas fa-angle-down collapse-icon"></i>
+                    </div>
+                </div>
+                <div class="day-content">
+                    <div class="itinerary-item">
+                        <div class="activity-content">
+                            <div class="activity-header">
+                                <h4><i class="fas fa-shopping-bag"></i> קניות ושוטטות בגינזה</h4>
+                                <span class="time-badge">10:00 - 13:00</span> 
+                                <span class="google-rating"><i class="fas fa-star"></i> 4.6/5</span>
+                            </div>
+                            <p>רובע הקניות היוקרתי של טוקיו. חנויות דגל של מותגים בינלאומיים ויפניים.</p>
+                            <div class="attraction-details">
+                                <span class="cost-info"><i class="fas fa-yen-sign"></i> עלות: חינם (קניות לפי רצון)</span>
+                                <span class="transport-info"><i class="fas fa-bus"></i> הגעה: קו המטרו Ginza Line (תחנת Ginza)</span>
+                                <span><i class="fas fa-map-marker-alt"></i> Ginza, Chuo City, Tokyo</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="itinerary-item">
+                        <div class="activity-content">
+                            <div class="activity-header">
+                                <h4><i class="fas fa-utensils"></i> צהריים: Kaiten suchi ginza onodera</h4>
+                                <span class="time-badge">13:30 - 15:00</span> 
+                                <span class="travel-time-indicator"><i class="fas fa-walking"></i> הליכה 5 דק'</span> <span class="google-rating"><i class="fas fa-star"></i> 4.5/5</span>
+                            </div>
+                            <p class="restaurant-description">סושי על סרט נע ברמה גבוהה בגינזה.</p>
+                            <div class="attraction-details">
+                                <span class="cost-info"><i class="fas fa-yen-sign"></i> עלות: כ-3,000¥ - 5,000¥ לאדם</span>
+                                <span class="transport-info"><i class="fas fa-bus"></i> הגעה: הליכה קצרה מתחנת Ginza</span>
+                                <span class="hours-of-operation"><i class="far fa-clock"></i> שעות פעילות: <strong>11:00 - 22:00</strong></span>
+                                <span class="restaurant-location"><i class="fas fa-map-marker-alt"></i> Ginza.</span> 
+                            </div>
+                        </div>
+                    </div>
+
+                     <div class="itinerary-item">
+                        <div class="activity-content">
+                            <div class="activity-header">
+                                <h4><i class="fas fa-lightbulb"></i> Team Lab Planets Tokyo</h4>
+                                <span class="time-badge">16:00 - 18:30</span> 
+                                <span class="travel-time-indicator"><i class="fas fa-subway"></i> מטרו 25 דק'</span>
+                                <span class="google-rating"><i class="fas fa-star"></i> 4.6/5</span>
+                            </div>
+                            <p>מוזיאון אמנות אינטראקטיבית שנוגעת בחושים ומשנה את התפיסה. חוויה סוחפת ומומלצת. <strong>מומלץ להזמין כרטיסים מראש</strong>.</p>
+                            <div class="attraction-details">
+                                <span class="cost-info"><i class="fas fa-yen-sign"></i> עלות: כ-3,200¥ (תלוי בשעה)</span>
+                                <span class="transport-info"><i class="fas fa-bus"></i> הגעה: קו Yurikamome או Rinkai Line (תחנת Shin-Toyosu)</span>
+                                <span><i class="fas fa-map-marker-alt"></i> 6 Chome-1-16 Toyosu, Koto City, Tokyo</span>
+                                <span class="hours-of-operation"><i class="far fa-clock"></i> שעות פעילות: <strong>9:00 - 21:00 (משתנה)</strong></span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="itinerary-item">
+                        <div class="activity-content">
+                            <div class="activity-header">
+                                <h4><i class="fas fa-utensils"></i> ערב: Ginza steak ginza (A5)</h4>
+                                <span class="time-badge">19:30</span> 
+                                <span class="travel-time-indicator"><i class="fas fa-subway"></i> מטרו 20 דק'</span> <span class="google-rating"><i class="fas fa-star"></i> 4.6/5</span>
+                            </div>
+                            <p class="restaurant-description">מסעדת סטייקים יוקרתית בגינזה המתמחה ב<strong>וואגיו A5</strong>.</p>
+                            <div class="attraction-details">
+                                <span class="cost-info"><i class="fas fa-yen-sign"></i> עלות: כ-10,000¥ - 20,000¥ לאדם</span>
+                                <span class="transport-info"><i class="fas fa-bus"></i> הגעה: הליכה קצרה מתחנת Ginza</span>
+                                <span class="hours-of-operation"><i class="far fa-clock"></i> שעות פעילות: <strong>17:00 - 23:00</strong></span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="itinerary-item">
+                        <div class="activity-content">
+                            <div class="activity-header">
+                                <h4><i class="fas fa-suitcase-rolling"></i> אריזה והכנה להמשך הטיול</h4>
+                                <span class="time-badge">21:00</span> 
+                            </div>
+                            <p>הכנה למעבר להאקונה. יש לשקול לשלוח את המזוודות הגדולות לקיוטו באמצעות שירות ה-<strong>Takuhaibin</strong>.</p>
+                            <div class="attraction-details">
+                                <span class="cost-info"><i class="fas fa-yen-sign"></i> עלות: כ-2,000¥ - 3,000¥ למשלוח</span>
+                                <span class="transport-info"><i class="fas fa-bus"></i> הגעה: שירות משלוחים (בדקו עם המלון)</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </section>
+            
+            <section id="hakone" class="content-section">
+                 <h2><i class="fas fa-mountain"></i> האקונה - מסלול מפורט (23/4 - 24/4)</h2>
+                 
+                <div class="day-header" onclick="toggleDayContent(this)" aria-expanded="false" data-date="2024-04-23" id="day-hakone-2024-04-23">
+                    <h3 class="day-title"><i class="far fa-calendar-alt"></i> יום 7: 23/4 | האקונה - מעבר ומרחצאות </h3>
+                    <div class="day-info">
+                         <span class="weather-info cloud-bg"><i class="fas fa-cloud"></i> 15°C | מעונן</span>
+                        <i class="fas fa-angle-down collapse-icon"></i>
+                    </div>
+                </div>
+                <div class="day-content">
+                     <div class="itinerary-item">
+                        <div class="activity-content">
+                            <div class="activity-header">
+                                <h4><i class="fas fa-train"></i> נסיעה: טוקיו ⟷ אודאווארה/האקונה</h4>
+                                <span class="time-badge">08:00 - 10:30</span> 
+                            </div>
+                            <p>נסיעה מתחנת טוקיו/שינג'וקו לאודאווארה (Odawara) באמצעות שינקנסן (קו Odakyu Romancecar גם אפשרי). קו Nozomi הוא המהיר ביותר ומומלץ.</p>
+                            <div class="attraction-details">
+                                <span class="cost-info"><i class="fas fa-yen-sign"></i> עלות: כ-10,000¥ (שינקנסן עד אטאמי) + 2,000¥ (המשך לאודאווארה)</span>
+                                <span class="transport-info"><i class="fas fa-bus"></i> הגעה: רכבת JR Shinkansen (Nozomi) או Odakyu Romancecar</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="itinerary-item">
+                        <div class="activity-content">
+                            <div class="activity-header">
+                                <h4><i class="fas fa-spa"></i> Tenzan onsen (מעיין חם)</h4>
+                                <span class="time-badge">15:00 - 18:00</span> 
+                                <span class="travel-time-indicator"><i class="fas fa-bus"></i> אוטובוס 20 דק'</span> <span class="google-rating"><i class="fas fa-star"></i> 4.5/5</span>
+                            </div>
+                            <p>אונסן (מעיין חם) יפהפה ורגוע. שימו לב: דורש רחצה בעירום, ללא קעקועים גלויים.</p>
+                            <div class="attraction-details">
+                                <span class="cost-info"><i class="fas fa-yen-sign"></i> עלות: כ-1,300¥</span>
+                                <span class="transport-info"><i class="fas fa-bus"></i> הגעה: אוטובוס Hakone Tozan מתחנת Hakone-Yumoto</span>
+                                <span><i class="fas fa-map-marker-alt"></i> Yumotochaya, Hakone, Kanagawa</span>
+                                <span class="hours-of-operation"><i class="far fa-clock"></i> שעות פעילות: <strong>10:00 - 20:00</strong></span>
+                                <span><i class="fas fa-link"></i> <a href="https://www.google.com/maps/search" target="_blank">ניווט במפה</a></span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="itinerary-item">
+                        <div class="activity-content">
+                            <div class="activity-header">
+                                <h4><i class="fas fa-hotel"></i> צ'ק-אין וארוחת ערב</h4>
+                                <span class="time-badge">18:00 - 21:00</span> 
+                                <span class="travel-time-indicator"><i class="fas fa-bus"></i> אוטובוס 15 דק'</span> </div>
+                            <p>התארגנות ב-<strong>Hakone Kowakien Hotel</strong> וארוחת ערב בסגנון קאיסקי (Kaiseki) מסורתית בריוקאן.</p>
+                            <div class="attraction-details">
+                                <span class="cost-info"><i class="fas fa-yen-sign"></i> עלות: כלול במחיר הלינה</span>
+                                <span class="transport-info"><i class="fas fa-bus"></i> הגעה: שאטל או אוטובוס מקומי ל-Kowakidani</span>
+                                <span><i class="fas fa-link"></i> <a href="https://www.google.com/maps/search/?api=1&query=MIRU+KYOTO+NISHIKI" target="_blank">ניווט למלון</a></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="day-header" onclick="toggleDayContent(this)" aria-expanded="false" data-date="2024-04-24" id="day-hakone-2024-04-24">
+                    <h3 class="day-title"><i class="far fa-calendar-alt"></i> יום 8: 24/4 | האקונה - "הלולאה" ומעבר לקיוטו</h3>
+                    <div class="day-info">
+                         <span class="weather-info sun-bg"><i class="fas fa-sun"></i> 19°C | שמשי</span>
+                        <i class="fas fa-angle-down collapse-icon"></i>
+                    </div>
+                </div>
+                <div class="day-content">
+                     <div class="itinerary-item">
+                        <div class="activity-content">
+                            <div class="activity-header">
+                                <h4><i class="fas fa-ship"></i> שייט ב"ספינת הפיראטים" על אגם אשי</h4>
+                                <span class="time-badge">10:00 - 12:00</span> 
+                                <span class="travel-time-indicator"><i class="fas fa-bus"></i> אוטובוס 30 דק'</span> <span class="google-rating"><i class="fas fa-star"></i> 4.5/5</span>
+                            </div>
+                            <p>שייט על אגם אשי (Ashinoko), עם אפשרות לראות את הר פוג'י (תלוי מזג אוויר) וצפייה בשער הטורי הצף.</p>
+                            <div class="attraction-details">
+                                <span class="cost-info"><i class="fas fa-yen-sign"></i> עלות: כ-1,000¥ (אפשרי עם Hakone Free Pass)</span>
+                                <span class="transport-info"><i class="fas fa-bus"></i> הגעה: אוטובוס Hakone Tozan ל-Motohakone-ko או Hakonemachi-ko</span>
+                                <span><i class="fas fa-map-marker-alt"></i> Lake Ashi, Hakone, Kanagawa</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="itinerary-item">
+                        <div class="activity-content">
+                            <div class="activity-header">
+                                <h4><i class="fas fa-gondola"></i> רכבל אוואקודאני (Owakudani)</h4>
+                                <span class="time-badge">12:30 - 14:00</span> 
+                                <span class="travel-time-indicator"><i class="fas fa-ship"></i> ספינה 25 דק'</span> <span class="google-rating"><i class="fas fa-star"></i> 4.5/5</span>
+                            </div>
+                            <p>עמק געשי עם אדים גופריתיים ומעיינות חמים. מפורסם בביצים שחורות ("ביצי חיים ארוכים").</p>
+                            <div class="attraction-details">
+                                <span class="cost-info"><i class="fas fa-yen-sign"></i> עלות: כ-1,500¥ (רכבל הלוך-חזור)</span>
+                                <span class="transport-info"><i class="fas fa-bus"></i> הגעה: רכבל Hakone Ropeway</span>
+                                <span><i class="fas fa-map-marker-alt"></i> Owakudani, Hakone, Kanagawa</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="itinerary-item">
+                        <div class="activity-content">
+                            <div class="activity-header">
+                                <h4><i class="fas fa-train"></i> נסיעה: אודאווארה ⟷ קיוטו (Shinkansen)</h4>
+                                <span class="time-badge">16:00 - 19:00</span> 
+                                <span class="travel-time-indicator"><i class="fas fa-train"></i> רכבת 3 שעות</span> </div>
+                            <p>נסיעה ברכבת המהירה (שינקנסן) מקו Odawara לתחנת קיוטו. קו Nozomi הוא המהיר ביותר ומומלץ.</p>
+                            <div class="attraction-details">
+                                <span class="cost-info"><i class="fas fa-yen-sign"></i> עלות: כ-11,000¥ (כרטיס רגיל)</span>
+                                <span class="transport-info"><i class="fas fa-bus"></i> הגעה: רכבת שינקנסן (Nozomi) מתחנת Odawara/Atami</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+            </section>
+            
+            <section id="kyoto" class="content-section">
+                 <h2><i class="fas fa-fan"></i> קיוטו - מסלול מפורט (24/4 - 28/4)</h2>
+                 
+                 <div class="day-header" onclick="toggleDayContent(this)" aria-expanded="false" data-date="2024-04-25" id="day-kyoto-2024-04-25">
+                    <h3 class="day-title"><i class="far fa-calendar-alt"></i> יום 9: 25/4 | קינקאקו-ג'י, גיוון ופונטוצ'ו</h3>
+                    <div class="day-info">
+                         <span class="weather-info sun-bg"><i class="fas fa-sun"></i> 25°C | שמשי</span>
+                        <i class="fas fa-angle-down collapse-icon"></i>
+                    </div>
+                </div>
+                <div class="day-content">
+                    <div class="itinerary-item">
+                        <div class="activity-content">
+                            <div class="activity-header">
+                                <h4><i class="fas fa-gopuram"></i> מקדש קינקאקו-ג'י (Kinkaku-ji - מקדש הזהב)</h4>
+                                <span class="time-badge">09:00 - 11:30</span> 
+                                <span class="google-rating"><i class="fas fa-star"></i> 4.6/5</span>
+                            </div>
+                            <p>מקדש זן מדהים המכוסה בעלי זהב ומשתקף בבריכה. אתר חובה בקיוטו.</p>
+                            <div class="attraction-details">
+                                <span class="cost-info"><i class="fas fa-yen-sign"></i> עלות: 500¥</span>
+                                <span class="transport-info"><i class="fas fa-bus"></i> הגעה: אוטובוס (קו 101 או 205) מתחנת קיוטו</span>
+                                <span><i class="fas fa-map-marker-alt"></i> 1 Kinkakujicho, Kita Ward, Kyoto</span>
+                                <span><i class="far fa-clock"></i> שעות פעילות: <strong>9:00 - 17:00</strong></span>
+                            </div>
+                        </div>
+                    </div>
+                     
+                    <div class="itinerary-item">
+                        <div class="activity-content">
+                            <div class="activity-header">
+                                <h4><i class="fas fa-utensils"></i> צהריים: Kichi kichi omurice</h4>
+                                <span class="time-badge">12:30 - 14:00</span> 
+                                <span class="travel-time-indicator"><i class="fas fa-bus"></i> אוטובוס 40 דק'</span> <span class="google-rating"><i class="fas fa-star"></i> 4.5/5</span>
+                            </div>
+                            <p class="restaurant-description">מסעדת אומ-רייס (חביתת אורז) המפורסמת של השף <strong>יוקיו טנאקה</strong>. יש להזמין מקום מראש.</p>
+                            <div class="attraction-details">
+                                <span class="cost-info"><i class="fas fa-yen-sign"></i> עלות: כ-3,000¥ - 5,000¥ לאדם</span>
+                                <span class="transport-info"><i class="fas fa-bus"></i> הגעה: קרוב לאזור הנהר.</span>
+                                <span class="hours-of-operation"><i class="far fa-clock"></i> שעות פעילות: <strong>12:00-14:00 (צהריים), 17:00-21:00 (ערב)</strong></span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="itinerary-item">
+                        <div class="activity-content">
+                            <div class="activity-header">
+                                <h4><i class="fas fa-fan"></i> רובע גיוון ורחובות סאנין/נינין-זאקה</h4>
+                                <span class="time-badge">14:00 - 18:00</span> 
+                                <span class="travel-time-indicator"><i class="fas fa-walking"></i> הליכה 10 דק'</span> <span class="google-rating"><i class="fas fa-star"></i> 4.5/5</span>
+                            </div>
+                            <p>רובע הגיישות המסורתי של קיוטו. שוטטו ברחובות העץ הישנים, ובעיקר בפונטוצ'ו וברחוב האנאמיקו-ג'י.</p>
+                            <div class="attraction-details">
+                                <span class="cost-info"><i class="fas fa-yen-sign"></i> עלות: חינם</span>
+                                <span class="transport-info"><i class="fas fa-bus"></i> הגעה: אוטובוס קו 100 או 206 (תחנת Gion)</span>
+                                <span><i class="fas fa-map-marker-alt"></i> Gion, Higashiyama Ward, Kyoto</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="itinerary-item">
+                        <div class="activity-content">
+                            <div class="activity-header">
+                                <h4><i class="fas fa-utensils"></i> ערב: Wagyu Volcano (פונטוצ'ו)</h4>
+                                <span class="time-badge">19:30 - 21:00</span> 
+                                <span class="travel-time-indicator"><i class="fas fa-walking"></i> הליכה 15 דק'</span> <span class="google-rating"><i class="fas fa-star"></i> 4.4/5</span>
+                            </div>
+                            <p class="restaurant-description">מסעדת יאקיניקו בפונטוצ'ו עם תפריטי טעימות איכותיים של <strong>בשר וואגיו</strong>.</p>
+                            <div class="attraction-details">
+                                <span class="cost-info"><i class="fas fa-yen-sign"></i> עלות: כ-6,000¥ - 12,000¥ לאדם</span>
+                                <span class="transport-info"><i class="fas fa-bus"></i> הגעה: הליכה בפונטוצ'ו</span>
+                                <span class="hours-of-operation"><i class="far fa-clock"></i> שעות פעילות: <strong>17:00 - 23:00</strong></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                 
+                 <div class="day-header" onclick="toggleDayContent(this)" aria-expanded="false" data-date="2024-04-26" id="day-kyoto-2024-04-26">
+                    <h3 class="day-title"><i class="far fa-calendar-alt"></i> יום 10: 26/4 | נארה ושוק נישיקי</h3>
+                    <div class="day-info">
+                         <span class="weather-info sun-bg"><i class="fas fa-sun"></i> 26°C | שמשי</span>
+                        <i class="fas fa-angle-down collapse-icon"></i>
+                    </div>
+                </div>
+                <div class="day-content">
+                    <div class="itinerary-item">
+                        <div class="activity-content">
+                            <div class="activity-header">
+                                <h4><i class="fas fa-deer"></i> נארה (Nara) ופארק האיילים</h4>
+                                <span class="time-badge">08:00 - 14:00</span> 
+                                <span class="google-rating"><i class="fas fa-star"></i> 4.7/5</span>
+                            </div>
+                            <p>ביקור בפארק האיילים המפורסם ובמקדש טודאי-ג'י הענק (Todai-ji Temple). האיילים משוטטים חופשי ומחפשים עוגיות שיקה-סמביי.</p>
+                            <div class="attraction-details">
+                                <span class="cost-info"><i class="fas fa-yen-sign"></i> עלות: 600¥ (טודאי-ג'י) + 200¥ (עוגיות לאיילים)</span>
+                                <span class="transport-info"><i class="fas fa-bus"></i> הגעה: רכבת JR Nara Line מתחנת קיוטו (~700¥)</span>
+                                <span><i class="fas fa-map-marker-alt"></i> Nara Park, Nara</span>
+                                <span class="hours-of-operation"><i class="far fa-clock"></i> שעות פעילות: <strong>פארק תמיד פתוח, מקדש: 7:30 - 17:30</strong></span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="itinerary-item">
+                        <div class="activity-content">
+                            <div class="activity-header">
+                                <h4><i class="fas fa-shopping-bag"></i> שוק נישיקי (Nishiki Market)</h4>
+                                <span class="time-badge">15:30 - 18:00</span> 
+                                <span class="travel-time-indicator"><i class="fas fa-train"></i> רכבת 50 דק'</span> <span class="google-rating"><i class="fas fa-star"></i> 4.3/5</span>
+                            </div>
+                            <p>מכונה "המטבח של קיוטו". שוק אוכל מקורה עם מאכלים מקומיים, דוגמיות וגסטרונומיה יפנית.</p>
+                            <div class="attraction-details">
+                                <span class="cost-info"><i class="fas fa-yen-sign"></i> עלות: חינם (טעימות וקניות לפי רצון)</span>
+                                <span class="transport-info"><i class="fas fa-bus"></i> הגעה: הליכה קצרה מתחנת Shijo (קו Karasuma)</span>
+                                <span><i class="fas fa-map-marker-alt"></i> Nishikikōji-dori, Nakagyo Ward, Kyoto</span>
+                                <span class="hours-of-operation"><i class="far fa-clock"></i> שעות פעילות: <strong>10:00 - 17:00</strong></span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="itinerary-item">
+                        <div class="activity-content">
+                            <div class="activity-header">
+                                <h4><i class="fas fa-utensils"></i> צהריים: Soba matsuba (אטריות סובה)</h4>
+                                <span class="time-badge">18:00 - 19:30</span> 
+                                <span class="travel-time-indicator"><i class="fas fa-walking"></i> הליכה 2 דק'</span> <span class="google-rating"><i class="fas fa-star"></i> 4.3/5</span>
+                            </div>
+                            <p class="restaurant-description">מסעדה המתמחה במנות <strong>סובה</strong> טריות ומצוינות בתוך שוק נישיקי בקיוטו.</p>
+                            <div class="attraction-details">
+                                <span class="cost-info"><i class="fas fa-yen-sign"></i> עלות: כ-1,200¥ - 2,000¥ לאדם</span>
+                                <span class="transport-info"><i class="fas fa-bus"></i> הגעה: בתוך שוק נישיקי.</span>
+                                <span class="hours-of-operation"><i class="far fa-clock"></i> שעות פעילות: <strong>11:00 - 18:00</strong></span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="itinerary-item">
+                        <div class="activity-content">
+                            <div class="activity-header">
+                                <h4><i class="fas fa-fire-alt"></i> ערב: Chao chao sanjo (גיוזה)</h4>
+                                <span class="time-badge">20:30</span> 
+                                <span class="travel-time-indicator"><i class="fas fa-walking"></i> הליכה 15 דק'</span> <span class="google-rating"><i class="fas fa-star"></i> 4.4/5</span>
+                            </div>
+                            <p class="restaurant-description">מסעדה מצוינת לגיוזה (כיסונים) עם מגוון רחב של מילויים ורטבים.</p>
+                            <div class="attraction-details">
+                                <span class="cost-info"><i class="fas fa-yen-sign"></i> עלות: כ-1,500¥ - 3,000¥ לאדם</span>
+                                <span class="transport-info"><i class="fas fa-bus"></i> הגעה: קרוב למרכז קיוטו (Sanjo)</span>
+                                <span class="hours-of-operation"><i class="far fa-clock"></i> שעות פעילות: <strong>17:00 - 02:00</strong></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                 
+                 <div class="day-header" onclick="toggleDayContent(this)" aria-expanded="false" data-date="2024-04-27" id="day-kyoto-2024-04-27">
+                    <h3 class="day-title"><i class="far fa-calendar-alt"></i> יום 11: 27/4 | אראשיימה ואינארי</h3>
+                    <div class="day-info">
+                         <span class="weather-info sun-bg"><i class="fas fa-sun"></i> 24°C | בהיר</span>
+                        <i class="fas fa-angle-down collapse-icon"></i>
+                    </div>
+                </div>
+                <div class="day-content">
+                    <div class="itinerary-item">
+                        <div class="activity-content">
+                            <div class="activity-header">
+                                <h4><i class="fas fa-tree"></i> חורשת הבמבוק (Arashiyama Bamboo Grove)</h4>
+                                <span class="time-badge">08:00 - 11:30</span> 
+                                <span class="google-rating"><i class="fas fa-star"></i> 4.5/5</span>
+                            </div>
+                            <p>אחד האתרים המצולמים ביותר ביפן. כדאי להגיע מוקדם כדי להימנע מהצפיפות.</p>
+                            <div class="attraction-details">
+                                <span class="cost-info"><i class="fas fa-yen-sign"></i> עלות: חינם</span>
+                                <span class="transport-info"><i class="fas fa-bus"></i> הגעה: רכבת JR Sagano Line (תחנת Saga-Arashiyama) (~240¥)</span>
+                                <span><i class="fas fa-map-marker-alt"></i> Arashiyama, Ukyo Ward, Kyoto</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="itinerary-item">
+                        <div class="activity-content">
+                            <div class="activity-header">
+                                <h4><i class="fas fa-train"></i> רכבת רומנטית (Sagano Scenic Railway)</h4>
+                                <span class="time-badge">12:00 - 13:00</span> 
+                                <span class="travel-time-indicator"><i class="fas fa-walking"></i> הליכה 10 דק'</span> <span class="google-rating"><i class="fas fa-star"></i> 4.6/5</span>
+                            </div>
+                            <p>נסיעה נופית יפהפייה לאורך נהר Hoza. נופים מרהיבים (מומלץ להזמין כרטיסים מראש).</p>
+                            <div class="attraction-details">
+                                <span class="cost-info"><i class="fas fa-yen-sign"></i> עלות: 630¥ (כיוון אחד)</span>
+                                <span class="transport-info"><i class="fas fa-bus"></i> הגעה: תחנת Torokko Saga (בצמוד ל-JR Saga-Arashiyama)</span>
+                                <span><i class="fas fa-map-marker-alt"></i> Torokko Saga Station</span>
+                                <span class="hours-of-operation"><i class="far fa-clock"></i> שעות פעילות: <strong>9:00 - 17:00</strong></span>
+                                <span><i class="fas fa-link"></i> <a href="https://www.google.com/maps/search/?api=1&query=Nishiki+Market+Kyoto" target="_blank">ניווט במפה</a></span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="itinerary-item">
+                        <div class="activity-content">
+                            <div class="activity-header">
+                                <h4><i class="fas fa-utensils"></i> צהריים: Gyukatsu kyoto katsugyu (שניצל וואגיו)</h4>
+                                <span class="time-badge">14:00 - 15:00</span> 
+                                <span class="travel-time-indicator"><i class="fas fa-train"></i> רכבת 30 דק'</span> <span class="google-rating"><i class="fas fa-star"></i> 4.3/5</span>
+                            </div>
+                            <p class="restaurant-description">מסעדה המגישה <strong>שניצל בקר וואגיו</strong> עשוי חלקית, מוגש עם אבן חמה לסיום הצלייה.</p>
+                            <div class="attraction-details">
+                                <span class="cost-info"><i class="fas fa-yen-sign"></i> עלות: כ-1,800¥ - 3,500¥ לאדם</span>
+                                <span class="transport-info"><i class="fas fa-bus"></i> הגעה: יש סניפים קרובים לתחנות מרכזיות.</span>
+                                <span class="hours-of-operation"><i class="far fa-clock"></i> שעות פעילות: <strong>11:00 - 22:00</strong></span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="itinerary-item">
+                        <div class="activity-content">
+                            <div class="activity-header">
+                                <h4><i class="fas fa-torii-gate"></i> מקדש פושימי אינארי (Fushimi Inari Taisha)</h4>
+                                <span class="time-badge">15:30 - 18:30</span> 
+                                <span class="travel-time-indicator"><i class="fas fa-train"></i> רכבת 20 דק'</span> <span class="google-rating"><i class="fas fa-star"></i> 4.8/5</span>
+                            </div>
+                            <p>אלפי שערי טורי אדומים (Senbon Torii) המובילים לפסגת ההר. ניתן לטפס חלקית או את כל המסלול (שעתיים הלוך חזור).</p>
+                            <div class="attraction-details">
+                                <span class="cost-info"><i class="fas fa-yen-sign"></i> עלות: חינם</span>
+                                <span class="transport-info"><i class="fas fa-bus"></i> הגעה: רכבת JR Nara Line (תחנת Inari) (~150¥)</span>
+                                <span><i class="fas fa-map-marker-alt"></i> 68 Fukakusa Yabunouchicho, Fushimi Ward, Kyoto</span>
+                                <span class="hours-of-operation"><i class="far fa-clock"></i> שעות פעילות: <strong>פתוח תמיד</strong></span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="itinerary-item">
+                        <div class="activity-content">
+                            <div class="activity-header">
+                                <h4><i class="fas fa-ramen"></i> ערב: Kyoto Engine Ramen</h4>
+                                <span class="time-badge">19:30</span> 
+                                <span class="travel-time-indicator"><i class="fas fa-train"></i> רכבת 25 דק'</span> <span class="google-rating"><i class="fas fa-star"></i> 4.5/5</span>
+                            </div>
+                            <p class="restaurant-description">ראמן ייחודי שבו שמן שומשום רותח נשפך על המרק כדי ליצור רעש וטעם דרמטי.</p>
+                            <div class="attraction-details">
+                                <span class="cost-info"><i class="fas fa-yen-sign"></i> עלות: כ-1,000¥ - 1,500¥ לאדם</span>
+                                <span class="transport-info"><i class="fas fa-bus"></i> הגעה: קרוב לאזור גיוון/מרכז קיוטו.</span>
+                                <span class="hours-of-operation"><i class="far fa-clock"></i> שעות פעילות: <strong>11:00 - 22:00</strong></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                 
+                 <div class="day-header" onclick="toggleDayContent(this)" aria-expanded="false" data-date="2024-04-28" id="day-kyoto-2024-04-28">
+                    <h3 class="day-title"><i class="far fa-calendar-alt"></i> יום 12: 28/4 | קיומיזו-דרה ומעבר להירושימה</h3>
+                    <div class="day-info">
+                         <span class="weather-info cloud-bg"><i class="fas fa-cloud"></i> 22°C | מעונן</span>
+                        <i class="fas fa-angle-down collapse-icon"></i>
+                    </div>
+                </div>
+                <div class="day-content">
+                    <div class="itinerary-item">
+                        <div class="activity-content">
+                            <div class="activity-header">
+                                <h4><i class="fas fa-water"></i> מקדש קיומיזו-דרה (Kiyomizu-dera)</h4>
+                                <span class="time-badge">09:30 - 12:00</span> 
+                                <span class="google-rating"><i class="fas fa-star"></i> 4.6/5</span>
+                            </div>
+                            <p>מקדש בודהיסטי מפורסם על צלע הר, עם מרפסת עץ עצומה המספקת נוף פנורמי.</p>
+                            <div class="attraction-details">
+                                <span class="cost-info"><i class="fas fa-yen-sign"></i> עלות: 400¥</span>
+                                <span class="transport-info"><i class="fas fa-bus"></i> הגעה: אוטובוס (קו 100 או 206) ל-Kiyomizu-michi, ואז הליכה בעלייה (רחובות סאנין-זאקה/נינין-זאקה)</span>
+                                <span><i class="fas fa-map-marker-alt"></i> 1-294 Kiyomizu, Higashiyama Ward, Kyoto</span>
+                                <span class="hours-of-operation"><i class="far fa-clock"></i> שעות פעילות: <strong>6:00 - 18:00</strong></span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="itinerary-item">
+                        <div class="activity-content">
+                            <div class="activity-header">
+                                <h4><i class="fas fa-shopping-bag"></i> סאנן-זאקה ונינן-זאקה</h4>
+                                <span class="time-badge">12:00 - 13:30</span> 
+                                <span class="travel-time-indicator"><i class="fas fa-walking"></i> הליכה 5 דק'</span> <span class="google-rating"><i class="fas fa-star"></i> 4.5/5</span>
+                            </div>
+                            <p>רחובות קניות מסורתיים עם בתי עץ וחנויות מזכרות המובילים למקדש. מומלץ לטעום <strong>גלידת מאצ'ה</strong>.</p>
+                            <div class="attraction-details">
+                                <span class="cost-info"><i class="fas fa-yen-sign"></i> עלות: חינם</span>
+                                <span class="transport-info"><i class="fas fa-bus"></i> הגעה: ברגל ממקדש קיומיזו-דרה</span>
+                                <span><i class="fas fa-map-marker-alt"></i> Ninen-zaka/Sannen-zaka, Kyoto</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="itinerary-item">
+                        <div class="activity-content">
+                            <div class="activity-header">
+                                <h4><i class="fas fa-train"></i> נסיעה: קיוטו ⟷ הירושימה (Shinkansen)</h4>
+                                <span class="time-badge">14:00 - 17:30</span> 
+                                <span class="travel-time-indicator"><i class="fas fa-train"></i> רכבת 3.5 שעות</span> </div>
+                            <p>נסיעה ברכבת המהירה (שינקנסן) מתחנת קיוטו להירושימה. קו Nozomi הוא המהיר ביותר ומומלץ.</p>
+                            <div class="attraction-details">
+                                <span class="cost-info"><i class="fas fa-yen-sign"></i> עלות: כ-13,000¥ (כרטיס רגיל)</span>
+                                <span class="transport-info"><i class="fas fa-bus"></i> הגעה: רכבת שינקנסן (Nozomi) מתחנת Kyoto</span>
+                                <span><i class="fas fa-link"></i> <a href="http://googleusercontent.com/maps.google.com/9" target="_blank">ניווט למלון הירושימה</a></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                 
+            </section>
+            
+            <section id="hiroshima" class="content-section">
+                <h2><i class="fas fa-peace"></i> הירושימה - מסלול מפורט (28/4 - 30/4)</h2>
+                
+                <div class="day-header" onclick="toggleDayContent(this)" aria-expanded="false" data-date="2024-04-29" id="day-hiroshima-2024-04-29">
+                    <h3 class="day-title"><i class="far fa-calendar-alt"></i> יום 13: 29/4 | פארק השלום וגן Shukkei-en</h3>
+                    <div class="day-info">
+                         <span class="weather-info cloud-bg"><i class="fas fa-cloud"></i> 20°C | מעונן</span>
+                        <i class="fas fa-angle-down collapse-icon"></i>
+                    </div>
+                </div>
+                <div class="day-content">
+                    <div class="itinerary-item">
+                        <div class="activity-content">
+                            <div class="activity-header">
+                                <h4><i class="fas fa-peace"></i> פארק ומוזיאון השלום (Peace Memorial Park & Museum)</h4>
+                                <span class="time-badge">09:00 - 13:00</span> 
+                                <span class="google-rating"><i class="fas fa-star"></i> 4.7/5</span>
+                            </div>
+                            <p>מקום קדוש ונוגע ללב, המוקדש לקורבנות פצצת האטום. המוזיאון הוא חוויה מטלטלת וחשובה.</p>
+                            <div class="attraction-details">
+                                <span class="cost-info"><i class="fas fa-yen-sign"></i> עלות: 200¥ (כניסה למוזיאון)</span>
+                                <span class="transport-info"><i class="fas fa-bus"></i> הגעה: רכבת חשמלית (Streetcar) קו 2 או 6 לתחנת Genbaku Dome-mae (~190¥)</span>
+                                <span><i class="fas fa-map-marker-alt"></i> 1-2 Nakajimacho, Naka Ward, Hiroshima</span>
+                                <span class="hours-of-operation"><i class="far fa-clock"></i> שעות פעילות: <strong>פארק תמיד פתוח, מוזיאון: 8:30 - 18:00</strong></span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="itinerary-item">
+                        <div class="activity-content">
+                            <div class="activity-header">
+                                <h4><i class="fas fa-leaf"></i> גן Shukkei-en</h4>
+                                <span class="time-badge">13:30 - 15:30</span> 
+                                <span class="travel-time-indicator"><i class="fas fa-bus"></i> טראם 15 דק'</span> <span class="google-rating"><i class="fas fa-star"></i> 4.4/5</span>
+                            </div>
+                            <p>גן יפני מסורתי יפהפה בסגנון נוף מוקטן (Miniature Landscape). מקום רגוע ושלו.</p>
+                            <div class="attraction-details">
+                                <span class="cost-info"><i class="fas fa-yen-sign"></i> עלות: 260¥</span>
+                                <span class="transport-info"><i class="fas fa-bus"></i> הגעה: טראם או הליכה קצרה מתחנת JR Hiroshima</span>
+                                <span><i class="fas fa-map-marker-alt"></i> 2-11 Kamishutcho, Naka Ward, Hiroshima</span>
+                                <span class="hours-of-operation"><i class="far fa-clock"></i> שעות פעילות: <strong>9:00 - 17:00</strong></span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="itinerary-item">
+                        <div class="activity-content">
+                            <div class="activity-header">
+                                <h4><i class="fas fa-utensils"></i> ערב: Okonomimura (חביתת אורז)</h4>
+                                <span class="time-badge">19:00 - 20:30</span> 
+                                <span class="travel-time-indicator"><i class="fas fa-bus"></i> טראם 10 דק'</span> <span class="google-rating"><i class="fas fa-star"></i> 4.1/5</span>
+                            </div>
+                            <p class="restaurant-description">מרכז שלם המוקדש לאוקונומיאקי (Okonomiyaki) בסטייל הירושימה (שכבות). חוויה קולינרית אותנטית.</p>
+                            <div class="attraction-details">
+                                <span class="cost-info"><i class="fas fa-yen-sign"></i> עלות: כ-1,500¥ - 2,500¥ לאדם</span>
+                                <span class="transport-info"><i class="fas fa-bus"></i> הגעה: רכבת חשמלית (Streetcar) לתחנת Hatchobori</span>
+                                <span class="restaurant-location"><i class="fas fa-map-marker-alt"></i> 5-13 Shintenchi, Naka Ward, Hiroshima.</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="day-header" onclick="toggleDayContent(this)" aria-expanded="false" data-date="2024-04-30" id="day-hiroshima-2024-04-30">
+                    <h3 class="day-title"><i class="far fa-calendar-alt"></i> יום 14: 30/4 | מיאג'ימה ומעבר לקובה</h3>
+                    <div class="day-info">
+                         <span class="weather-info sun-bg"><i class="fas fa-sun"></i> 20°C | בהיר</span>
+                        <i class="fas fa-angle-down collapse-icon"></i>
+                    </div>
+                </div>
+                <div class="day-content">
+                     <div class="itinerary-item">
+                        <div class="activity-content">
+                            <div class="activity-header">
+                                <h4><i class="fas fa-ferry"></i> אי מיאג'ימה ומקדש איצוקושימה</h4>
+                                <span class="time-badge">09:00 - 14:00</span> 
+                                <span class="travel-time-indicator"><i class="fas fa-subway"></i> רכבת + מעבורת 45 דק'</span> <span class="google-rating"><i class="fas fa-star"></i> 4.7/5</span>
+                            </div>
+                            <p>יום שלם המוקדש לאי הקדוש מיאג'ימה. המקדש ושער הטורי שלו (בשיפוצים/משוחזר) נראים "צפים" בים בשעות גאות.</p>
+                            <div class="attraction-details">
+                                <span class="cost-info"><i class="fas fa-yen-sign"></i> עלות: חינם + כ-1,000¥ (רכבל להר מיסן)</span>
+                                <span class="transport-info"><i class="fas fa-bus"></i> הגעה: רכבת JR Sanyo Line (תחנת Miyajimaguchi) (~420¥) + מעבורת</span>
+                                <span><i class="fas fa-map-marker-alt"></i> Miyajima, Hatsukaichi, Hiroshima</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="itinerary-item">
+                        <div class="activity-content">
+                            <div class="activity-header">
+                                <h4><i class="fas fa-train"></i> נסיעה: הירושימה ⟷ קובה (Shinkansen)</h4>
+                                <span class="time-badge">15:00 - 16:30</span> 
+                                <span class="travel-time-indicator"><i class="fas fa-train"></i> רכבת 1.5 שעות</span> </div>
+                            <p>נסיעה ברכבת המהירה (שינקנסן) מתחנת הירושימה לתחנת קובה/שין-קובה.</p>
+                            <div class="attraction-details">
+                                <span class="cost-info"><i class="fas fa-yen-sign"></i> עלות: כ-3,500¥ (כרטיס רגיל)</span>
+                                <span class="transport-info"><i class="fas fa-bus"></i> הגעה: רכבת שינקנסן (Nozomi) מתחנת Hiroshima</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="itinerary-item">
+                        <div class="activity-content">
+                            <div class="activity-header">
+                                <h4><i class="fas fa-hotel"></i> צ'ק-אין וארוחת ערב בקובה</h4>
+                                <span class="time-badge">17:00 - 20:00</span> 
+                            </div>
+                            <p>התמקמות ב-<strong>Kobe Meriken Park Oriental Hotel</strong> (מלון ליליד נמל) וארוחת ערב קלילה באזור הנמל.</p>
+                            <div class="attraction-details">
+                                <span class="cost-info"><i class="fas fa-yen-sign"></i> עלות: לפי בחירה</span>
+                                <span class="transport-info"><i class="fas fa-bus"></i> הגעה: מונית או רכבת קו Kaigan ל-Minato Motomachi</span>
+                                <span><i class="fas fa-link"></i> <a href="https://www.google.com/maps/search/?api=1&query=MIRU+KYOTO+NISHIKI" target="_blank">ניווט למלון</a></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            
+            </section>
+            
+            <section id="kobe" class="content-section">
+                 <h2><i class="fas fa-drum"></i> קובה - מסלול מפורט (30/4 - 1/5)</h2>
+                 
+                 <div class="day-header" onclick="toggleDayContent(this)" aria-expanded="false" data-date="2024-05-01" id="day-kobe-2024-05-01">
+                    <h3 class="day-title"><i class="far fa-calendar-alt"></i> יום 15: 1/5 | קובה - נמל, בקר קובה ומעבר לאוסקה</h3>
+                    <div class="day-info">
+                         <span class="weather-info cloud-bg"><i class="fas fa-cloud"></i> 20°C | מעונן</span>
+                        <i class="fas fa-angle-down collapse-icon"></i>
+                    </div>
+                </div>
+                <div class="day-content">
+                    <div class="itinerary-item">
+                        <div class="activity-content">
+                            <div class="activity-header">
+                                <h4><i class="fas fa-anchor"></i> נמל קובה ופארק מריכן</h4>
+                                <span class="time-badge">09:00 - 12:00</span> 
+                                <span class="google-rating"><i class="fas fa-star"></i> 4.4/5</span>
+                            </div>
+                            <p>אזור הנמל היפהפה, עם מגדל הנמל של קובה, מוזיאון ימי ואווירה רגועה ומערבית יותר.</p>
+                            <div class="attraction-details">
+                                <span class="cost-info"><i class="fas fa-yen-sign"></i> עלות: חינם</span>
+                                <span class="transport-info"><i class="fas fa-bus"></i> הגעה: קו המטרו Kaigan Line (תחנת Minatomotomachi)</span>
+                                <span><i class="fas fa-map-marker-alt"></i> Meriken Park, Chuo Ward, Kobe</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="itinerary-item">
+                        <div class="activity-content">
+                            <div class="activity-header">
+                                <h4><i class="fas fa-utensils"></i> צהריים: Kobe beef steak ken</h4>
+                                <span class="time-badge">12:30 - 14:00</span> 
+                                <span class="travel-time-indicator"><i class="fas fa-subway"></i> מטרו 15 דק'</span> <span class="google-rating"><i class="fas fa-star"></i> 4.5/5</span>
+                            </div>
+                            <p class="restaurant-description">חוויה קולינרית של <strong>בשר בקר קוֹבֶּה</strong> מיושן. מומלץ להזמין מקום מראש.</p>
+                            <div class="attraction-details">
+                                <span class="cost-info"><i class="fas fa-yen-sign"></i> עלות: כ-5,000¥ - 15,000¥ לאדם (תפריט צהריים זול יותר)</span>
+                                <span class="transport-info"><i class="fas fa-bus"></i> הגעה: הליכה מתחנת Sannomiya</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="itinerary-item">
+                        <div class="activity-content">
+                            <div class="activity-header">
+                                <h4><i class="fas fa-train"></i> נסיעה: קובה ⟷ אוסקה</h4>
+                                <span class="time-badge">16:00 - 17:00</span> 
+                                <span class="travel-time-indicator"><i class="fas fa-train"></i> רכבת 30-40 דק'</span> </div>
+                            <p>נסיעה קצרה ליום טיול בעיר הנמל קובה, הידועה בזכות בשר הבקר המפורסם שלה.</p>
+                            <div class="attraction-details">
+                                <span class="cost-info"><i class="fas fa-yen-sign"></i> עלות: כ-500¥ (קו JR Special Rapid Service)</span>
+                                <span class="transport-info"><i class="fas fa-bus"></i> הגעה: רכבת JR Special Rapid Service מתחנת Sannomiya לתחנת Osaka/Namba.</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+            <section id="osaka" class="content-section">
+                 <h2><i class="fas fa-drum"></i> אוסקה - מסלול מפורט (1/5 - 5/5)</h2>
+                 
+                 <div class="day-header" onclick="toggleDayContent(this)" aria-expanded="false" data-date="2024-05-02" id="day-osaka-2024-05-02">
+                    <h3 class="day-title"><i class="far fa-calendar-alt"></i> יום 16: 2/5 | יו-אס-ג'יי (USJ)</h3>
+                    <div class="day-info">
+                         <span class="weather-info sun-bg"><i class="fas fa-sun"></i> 23°C | בהיר</span>
+                        <i class="fas fa-angle-down collapse-icon"></i>
+                    </div>
+                </div>
+                <div class="day-content">
+                    <div class="itinerary-item">
+                        <div class="activity-content">
+                            <div class="activity-header">
+                                <h4><i class="fas fa-ticket-alt"></i> יוניברסל סטודיוס יפן (USJ)</h4>
+                                <span class="time-badge">09:00 - 18:00</span> 
+                                <span class="google-rating"><i class="fas fa-star"></i> 4.5/5</span>
+                            </div>
+                            <p>יום שלם בפארק השעשועים המפורסם. חובה להזמין כרטיסים ו-Express Pass מראש (במיוחד ל-Super Nintendo World).</p>
+                            <div class="attraction-details">
+                                <span class="cost-info"><i class="fas fa-yen-sign"></i> עלות: כ-8,600¥ - 11,000¥ (כניסה) + Express Pass</span>
+                                <span class="transport-info"><i class="fas fa-bus"></i> הגעה: קו JR Sakurajima/Yumesaki Line (תחנת Universal City)</span>
+                                <span><i class="fas fa-map-marker-alt"></i> 2 Chome-1-33 Sakurajima, Konohana Ward, Osaka</span>
+                                <span class="hours-of-operation"><i class="far fa-clock"></i> שעות פעילות: <strong>9:00/10:00 - 19:00/21:00</strong></span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="itinerary-item">
+                        <div class="activity-content">
+                            <div class="activity-header">
+                                <h4><i class="fas fa-utensils"></i> ארוחת ערב: Maguroya kurogin (סושי)</h4>
+                                <span class="time-badge">20:30</span> 
+                                <span class="travel-time-indicator"><i class="fas fa-train"></i> רכבת 30 דק'</span> <span class="google-rating"><i class="fas fa-star"></i> 4.3/5</span>
+                            </div>
+                            <p class="restaurant-description">מסעדת סושי טרי ומצוין, קרובה לאזור נאמבה/דוטונבורי.</p>
+                            <div class="attraction-details">
+                                <span class="cost-info"><i class="fas fa-yen-sign"></i> עלות: כ-2,000¥ - 4,000¥ לאדם</span>
+                                <span class="transport-info"><i class="fas fa-bus"></i> הגעה: קו המטרו Midosuji Line (תחנת Namba)</span>
+                                <span class="hours-of-operation"><i class="far fa-clock"></i> שעות פעילות: <strong>11:00 - 23:00</strong></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="day-header" onclick="toggleDayContent(this)" aria-expanded="false" data-date="2024-05-03" id="day-osaka-2024-05-03">
+                    <h3 class="day-title"><i class="far fa-calendar-alt"></i> יום 17: 3/5 | טירת אוסקה ודוטונבורי</h3>
+                    <div class="day-info">
+                         <span class="weather-info cloud-bg"><i class="fas fa-cloud"></i> 21°C | מעונן</span>
+                        <i class="fas fa-angle-down collapse-icon"></i>
+                    </div>
+                </div>
+                <div class="day-content">
+                    <div class="itinerary-item">
+                        <div class="activity-content">
+                            <div class="activity-header">
+                                <h4><i class="fas fa-archway"></i> טירת אוסקה (Osaka Castle)</h4>
+                                <span class="time-badge">10:00 - 12:30</span> 
+                                <span class="google-rating"><i class="fas fa-star"></i> 4.4/5</span>
+                            </div>
+                            <p>אחת הטירות המפורסמות ביפן, משוחזרת ומודרנית. מוקפת בפארק ירוק.</p>
+                            <div class="attraction-details">
+                                <span class="cost-info"><i class="fas fa-yen-sign"></i> עלות: 600¥ (כניסה לטירה)</span>
+                                <span class="transport-info"><i class="fas fa-bus"></i> הגעה: קו JR Loop Line (תחנת Osakajokoen)</span>
+                                <span><i class="fas fa-map-marker-alt"></i> 1-1 Osakajo, Chuo Ward, Osaka</span>
+                                <span class="hours-of-operation"><i class="far fa-clock"></i> שעות פעילות: <strong>9:00 - 17:00</strong></span>
+                                <span><i class="fas fa-link"></i> <a href="https://www.google.com/maps/search/?api=1&query=Kobe+beef+steak+ken+Kobe" target="_blank">ניווט במפה</a></span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="itinerary-item">
+                        <div class="activity-content">
+                            <div class="activity-header">
+                                <h4><i class="fas fa-utensils"></i> צהריים: Teppanzin Osaka</h4>
+                                <span class="time-badge">13:30 - 15:00</span> 
+                                <span class="travel-time-indicator"><i class="fas fa-train"></i> רכבת 20 דק'</span> <span class="google-rating"><i class="fas fa-star"></i> 4.4/5</span>
+                            </div>
+                            <p class="restaurant-description">מסעדה מומלצת לטפניאקי (צלייה על פלטה חמה) עם אופציות בשר.</p>
+                            <div class="attraction-details">
+                                <span class="cost-info"><i class="fas fa-yen-sign"></i> עלות: כ-4,000¥ - 8,000¥ לאדם</span>
+                                <span class="transport-info"><i class="fas fa-bus"></i> הגעה: קרוב למלון.</span>
+                                <span class="hours-of-operation"><i class="far fa-clock"></i> שעות פעילות: <strong>17:00 - 23:00</strong></span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="itinerary-item">
+                        <div class="activity-content">
+                            <div class="activity-header">
+                                <h4><i class="fas fa-utensils"></i> ארוחת ערב ובילוי בדוטונבורי</h4>
+                                <span class="time-badge">18:00 - 22:00</span> 
+                                <span class="travel-time-indicator"><i class="fas fa-walking"></i> הליכה 5 דק'</span> </div>
+                            <p>ערב בדוטונבורי, מומלץ לטעום אוכל רחוב (טאקויאקי, קושיקאטסו, וכו') ולצפות בשלט גליקו.</p>
+                            <div class="attraction-details">
+                                <span class="cost-info"><i class="fas fa-yen-sign"></i> עלות: כ-3,000¥ - 5,000¥ לאדם</span>
+                                <span class="transport-info"><i class="fas fa-bus"></i> הגעה: הליכה מהמלון (Hotel Forza Osaka Namba Dotonbori)</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="day-header" onclick="toggleDayContent(this)" aria-expanded="false" data-date="2024-05-04" id="day-osaka-2024-05-04">
+                    <h3 class="day-title"><i class="far fa-calendar-alt"></i> יום 18: 4/5 | שינבשי/קניות/אוכל</h3>
+                    <div class="day-info">
+                         <span class="weather-info sun-bg"><i class="fas fa-sun"></i> 24°C | שמשי</span>
+                        <i class="fas fa-angle-down collapse-icon"></i>
+                    </div>
+                </div>
+                <div class="day-content">
+                    <div class="itinerary-item">
+                        <div class="activity-content">
+                            <div class="activity-header">
+                                <h4><i class="fas fa-shopping-bag"></i> שינבשי (Shinsekai) וצוטנקאקו</h4>
+                                <span class="time-badge">10:00 - 13:00</span> 
+                                <span class="travel-time-indicator"><i class="fas fa-train"></i> רכבת 20 דק'</span> <span class="google-rating"><i class="fas fa-star"></i> 4.2/5</span>
+                            </div>
+                            <p>שכונה ישנה ומיוחדת עם אווירה של אוסקה של פעם. מגדל צוטנקאקו מספק תצפית מעניינת.</p>
+                            <div class="attraction-details">
+                                <span class="cost-info"><i class="fas fa-yen-sign"></i> עלות: כ-900¥ (כניסה לצוטנקאקו)</span>
+                                <span class="transport-info"><i class="fas fa-bus"></i> הגעה: קו המטרו Midosuji Line (תחנת Dobutsuen-mae)</span>
+                                <span><i class="fas fa-map-marker-alt"></i> Shinsekai, Naniwa Ward, Osaka</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="itinerary-item">
+                        <div class="activity-content">
+                            <div class="activity-header">
+                                <h4><i class="fas fa-utensils"></i> צהריים: Dekasan (סנדוויץ' וואגיו)</h4>
+                                <span class="time-badge">14:00 - 15:00</span> 
+                                <span class="travel-time-indicator"><i class="fas fa-walking"></i> הליכה 10 דק'</span> <span class="google-rating"><i class="fas fa-star"></i> 4.3/5</span>
+                            </div>
+                            <p class="restaurant-description">חנות סנדוויצ'ים יוקרתיים המציעה <strong>סנדוויץ' קאטסו מבשר וואגיו</strong>.</p>
+                            <div class="attraction-details">
+                                <span class="cost-info"><i class="fas fa-yen-sign"></i> עלות: כ-3,000¥ - 6,000¥ לאדם</span>
+                                <span class="transport-info"><i class="fas fa-bus"></i> הגעה: קרוב לאזור נאמבה.</span>
+                                <span class="hours-of-operation"><i class="far fa-clock"></i> שעות פעילות: <strong>11:00 - 18:00</strong></span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="itinerary-item">
+                        <div class="activity-content">
+                            <div class="activity-header">
+                                <h4><i class="fas fa-shopping-bag"></i> קניות אחרונות בנאמבה/שינסאיבאשי</h4>
+                                <span class="time-badge">15:00 - 18:00</span> 
+                            </div>
+                            <p>קניות מזכרות ומתנות באזורי הקניות המרכזיים בקרבת המלון.</p>
+                            <div class="attraction-details">
+                                <span class="cost-info"><i class="fas fa-yen-sign"></i> עלות: לפי רצון</span>
+                                <span class="transport-info"><i class="fas fa-bus"></i> הגעה: ברגל</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="day-header" onclick="toggleDayContent(this)" aria-expanded="false" data-date="2024-05-05" id="day-osaka-2024-05-05">
+                    <h3 class="day-title"><i class="far fa-calendar-alt"></i> יום 19: 5/5 | קניות אחרונות והמראה</h3>
+                    <div class="day-info">
+                         <span class="weather-info sun-bg"><i class="fas fa-sun"></i> 25°C | שמשי</span>
+                        <i class="fas fa-angle-down collapse-icon"></i>
+                    </div>
+                </div>
+                <div class="day-content">
+                    <div class="itinerary-item">
+                        <div class="activity-content">
+                            <div class="activity-header">
+                                <h4><i class="fas fa-shopping-bag"></i> זמן פנוי בבוקר/צהריים</h4>
+                                <span class="time-badge">10:00 - 15:00</span> 
+                            </div>
+                            <p>זמן פנוי למנוחה, אריזה, ארוחת בוקר וקניות אחרונות באזור נאמבה/דוטונבורי.</p>
+                            <div class="attraction-details">
+                                <span class="cost-info"><i class="fas fa-yen-sign"></i> עלות: לפי רצון</span>
+                                <span class="transport-info"><i class="fas fa-bus"></i> הגעה: ברגל</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="itinerary-item">
+                        <div class="activity-content">
+                            <div class="activity-header">
+                                <h4><i class="fas fa-plane-departure"></i> נסיעה לנמל התעופה קנסאי (KIX)</h4>
+                                <span class="time-badge">19:00 - 20:30</span> 
+                                <span class="travel-time-indicator"><i class="fas fa-train"></i> רכבת 50 דק'</span> </div>
+                            <p>נסיעה ברכבת JR Haruka Limited Express או Nankai Airport Express לשדה התעופה קנסאי (KIX) לקראת הטיסה.</p>
+                            <div class="attraction-details">
+                                <span class="cost-info"><i class="fas fa-yen-sign"></i> עלות: כ-1,000¥ - 3,000¥ (תלוי רכבת)</span>
+                                <span class="transport-info"><i class="fas fa-bus"></i> הגעה: רכבת JR Haruka או Nankai Express מתחנת Namba/Tennoji</span>
+                                <span class="hours-of-operation"><i class="far fa-clock"></i> המראה: <strong>23:45</strong></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+            <section id="food" class="content-section">
+                <h2><i class="fas fa-utensils"></i> אוכל וקולינריה - המלצות נבחרות</h2>
+                 <p style="font-size: 1.1rem; color: #666; font-style: italic;">רשימת המסעדות המומלצות ברחבי יפן.</p>
+                
+                <h3><i class="fas fa-city"></i> טוקיו - Tokyo</h3>
+                <div class="itinerary-item" onclick="scrollToDate('tokyo', '2024-04-18')">
+                    <div class="activity-content">
+                        <div class="activity-header">
+                            <h4><i class="fas fa-utensils"></i> Maguro mart (טונה)</h4>
+                            <span class="google-rating"><i class="fas fa-star"></i> 4.6</span>
+                        </div>
+                        <p class="restaurant-description">מסעדה המתמחה ב<strong>טונה (מגורו)</strong> במגוון חיתוכים ובמחירים מעולים.</p>
+                        <div class="attraction-details">
+                            <span class="cost-info"><i class="fas fa-yen-sign"></i> 2,500¥ - 5,000¥</span>
+                            <span class="hours-of-operation"><i class="far fa-clock"></i> שעות פעילות: <strong>17:00 - 23:00</strong></span>
+                            <span class="restaurant-location"><i class="fas fa-map-marker-alt"></i> בעיקר בטוקיו (נקרא גם Maguro Shoten). <a href="#" onclick="event.stopPropagation(); scrollToDate('tokyo', '2024-04-18');">מופיע ביום 2</a></span>
+                        </div>
+                    </div>
+                </div>
+                <div class="itinerary-item" onclick="scrollToDate('tokyo', '2024-04-22')">
+                    <div class="activity-content">
+                        <div class="activity-header">
+                            <h4><i class="fas fa-utensils"></i> Ginza steak ginza (A5)</h4>
+                            <span class="google-rating"><i class="fas fa-star"></i> 4.6</span>
+                        </div>
+                        <p class="restaurant-description">מסעדת סטייקים יוקרתית בגינזה המתמחה ב<strong>וואגיו A5</strong>.</p>
+                        <div class="attraction-details">
+                            <span class="cost-info"><i class="fas fa-yen-sign"></i> 10,000¥ - 20,000¥</span>
+                            <span class="hours-of-operation"><i class="far fa-clock"></i> שעות פעילות: <strong>17:00 - 23:00</strong></span>
+                            <span class="restaurant-location"><i class="fas fa-map-marker-alt"></i> Ginza. <a href="#" onclick="event.stopPropagation(); scrollToDate('tokyo', '2024-04-22');">מופיע ביום 6</a></span>
+                        </div>
+                    </div>
+                </div>
+                <div class="itinerary-item">
+                    <div class="activity-content">
+                        <div class="activity-header">
+                            <h4><i class="fas fa-utensils"></i> Ichiran Ramen</h4>
+                            <span class="google-rating"><i class="fas fa-star"></i> 4.5</span>
+                        </div>
+                        <p class="restaurant-description">רשת הראמן המפורסמת עם תאי ישיבה אישיים. <strong>טונקוטסו ראמן מעולה</strong>.</p>
+                        <div class="attraction-details">
+                            <span class="cost-info"><i class="fas fa-yen-sign"></i> 980¥ - 1,500¥</span>
+                            <span class="hours-of-operation"><i class="far fa-clock"></i> שעות פעילות: <strong>פתוח 24/7 (סניפים מרכזיים)</strong></span>
+                            <span class="restaurant-location"><i class="fas fa-map-marker-alt"></i> סניפים בשיבויה, שינג'וקו, ובכל עיר מרכזית.</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="itinerary-item">
+                    <div class="activity-content">
+                        <div class="activity-header">
+                            <h4><i class="fas fa-utensils"></i> Kura shushi (סושי על סרט נע)</h4>
+                            <span class="google-rating"><i class="fas fa-star"></i> 4.2</span>
+                        </div>
+                        <p class="restaurant-description">רשת סושי על סרט נע (קאייטן סושי) פופולרית וזולה. <strong>מומלץ לחוויה כיפית</strong>.</p>
+                        <div class="attraction-details">
+                            <span class="cost-info"><i class="fas fa-yen-sign"></i> 1,500¥ - 2,500¥</span>
+                            <span class="hours-of-operation"><i class="far fa-clock"></i> שעות פעילות: <strong>11:00 - 23:00</strong></span>
+                            <span class="restaurant-location"><i class="fas fa-map-marker-alt"></i> סניפים רבים ברחבי טוקיו.</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="itinerary-item" onclick="scrollToDate('tokyo', '2024-04-21')">
+                    <div class="activity-content">
+                        <div class="activity-header">
+                            <h4><i class="fas fa-utensils"></i> PST Roppongi (פיצה)</h4>
+                            <span class="google-rating"><i class="fas fa-star"></i> 4.4</span>
+                        </div>
+                        <p class="restaurant-description">מסעדת פיצה נאפוליטנית מפורסמת ברופונגי.</p>
+                        <div class="attraction-details">
+                            <span class="cost-info"><i class="fas fa-yen-sign"></i> 2,500¥ - 4,000¥</span>
+                            <span class="hours-of-operation"><i class="far fa-clock"></i> שעות פעילות: <strong>11:30 - 22:30</strong></span>
+                            <span class="restaurant-location"><i class="fas fa-map-marker-alt"></i> Roppongi. <a href="#" onclick="event.stopPropagation(); scrollToDate('tokyo', '2024-04-21');">מופיע ביום 5</a></span>
+                        </div>
+                    </div>
+                </div>
+                <div class="itinerary-item" onclick="scrollToDate('tokyo', '2024-04-20')">
+                    <div class="activity-content">
+                        <div class="activity-header">
+                            <h4><i class="fas fa-utensils"></i> han no daidokoro shibuya (אומקאסה A5)</h4>
+                            <span class="google-rating"><i class="fas fa-star"></i> 4.5</span>
+                        </div>
+                        <p class="restaurant-description">מסעדת ברביקיו יפני (יאקיניקו) עם <strong>בשר וואגיו A5 איכותי</strong> (מסלול אומקאסה). מומלץ להזמין מראש.</p>
+                        <div class="attraction-details">
+                            <span class="cost-info"><i class="fas fa-yen-sign"></i> 8,000¥ - 15,000¥</span>
+                            <span class="hours-of-operation"><i class="far fa-clock"></i> שעות פעילות: <strong>17:00 - 24:00</strong></span>
+                            <span class="restaurant-location"><i class="fas fa-map-marker-alt"></i> Shibuya. <a href="#" onclick="event.stopPropagation(); scrollToDate('tokyo', '2024-04-20');">מופיע ביום 4</a></span>
+                        </div>
+                    </div>
+                </div>
+                <div class="itinerary-item">
+                    <div class="activity-content">
+                        <div class="activity-header">
+                            <h4><i class="fas fa-utensils"></i> Shodai (אודון תפו"א)</h4>
+                            <span class="google-rating"><i class="fas fa-star"></i> 4.4</span>
+                        </div>
+                        <p class="restaurant-description">מסעדה המתמחה במנות אודון מיוחדות, כולל <strong>אודון העשוי מתפוחי אדמה</strong>.</p>
+                        <div class="attraction-details">
+                            <span class="cost-info"><i class="fas fa-yen-sign"></i> 1,500¥ - 3,000¥</span>
+                            <span class="hours-of-operation"><i class="far fa-clock"></i> שעות פעילות: <strong>11:30 - 15:00, 18:00 - 22:00</strong></span>
+                            <span class="restaurant-location"><i class="fas fa-map-marker-alt"></i> רופונגי/שיבויה.</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="itinerary-item" onclick="scrollToDate('tokyo', '2024-04-22')">
+                    <div class="activity-content">
+                        <div class="activity-header">
+                            <h4><i class="fas fa-utensils"></i> Kaiten suchi ginza onodera</h4>
+                            <span class="google-rating"><i class="fas fa-star"></i> 4.5</span>
+                        </div>
+                        <p class="restaurant-description">סושי על סרט נע ברמה גבוהה. <strong>משולב ביום 6 (צהריים)</strong>.</p>
+                        <div class="attraction-details">
+                            <span class="cost-info"><i class="fas fa-yen-sign"></i> 2,500¥ - 4,000¥</span>
+                            <span class="hours-of-operation"><i class="far fa-clock"></i> שעות פעילות: <strong>11:00 - 22:00</strong></span>
+                            <span class="restaurant-location"><i class="fas fa-map-marker-alt"></i> Ginza. <a href="#" onclick="event.stopPropagation(); scrollToDate('tokyo', '2024-04-22');">מופיע ביום 6</a></span>
+                        </div>
+                    </div>
+                </div>
+                <div class="itinerary-item" onclick="scrollToDate('tokyo', '2024-04-18')">
+                    <div class="activity-content">
+                        <div class="activity-header">
+                            <h4><i class="fas fa-utensils"></i> Afuri Ramen (יוזו ראמן)</h4>
+                            <span class="google-rating"><i class="fas fa-star"></i> 4.4</span>
+                        </div>
+                        <p class="restaurant-description">ראמן ייחודי עם מרק צח בטעם <strong>יוזו (לימון יפני)</strong>. רשת פופולרית.</p>
+                        <div class="attraction-details">
+                            <span class="cost-info"><i class="fas fa-yen-sign"></i> 1,100¥ - 1,500¥</span>
+                            <span class="hours-of-operation"><i class="far fa-clock"></i> שעות פעילות: <strong>11:00 - 23:00</strong></span>
+                            <span class="restaurant-location"><i class="fas fa-map-marker-alt"></i> סניפים בשיבויה, רופונגי, ואסאקוסה. <a href="#" onclick="event.stopPropagation(); scrollToDate('tokyo', '2024-04-18');">מופיע ביום 2</a></span>
+                        </div>
+                    </div>
+                </div>
+                <div class="itinerary-item" onclick="scrollToDate('tokyo', '2024-04-19')">
+                    <div class="activity-content">
+                        <div class="activity-header">
+                            <h4><i class="fas fa-utensils"></i> Gyuktsu motomura (שניצל בקר)</h4>
+                            <span class="google-rating"><i class="fas fa-star"></i> 4.3</span>
+                        </div>
+                        <p class="restaurant-description">מסעדה המגישה <strong>גיו-קאטסו (שניצל בקר) יפני</strong> הנצלה קלות על אבן חמה.</p>
+                        <div class="attraction-details">
+                            <span class="cost-info"><i class="fas fa-yen-sign"></i> 1,500¥ - 2,500¥</span>
+                            <span class="hours-of-operation"><i class="far fa-clock"></i> שעות פעילות: <strong>11:00 - 23:00</strong></span>
+                            <span class="restaurant-location"><i class="fas fa-map-marker-alt"></i> סניפים בשיבויה ושינג'וקו. <a href="#" onclick="event.stopPropagation(); scrollToDate('tokyo', '2024-04-19');">מופיע ביום 3</a></span>
+                        </div>
+                    </div>
+                </div>
+                <div class="itinerary-item" onclick="scrollToDate('tokyo', '2024-04-19')">
+                    <div class="activity-content">
+                        <div class="activity-header">
+                            <h4><i class="fas fa-wine-glass-alt"></i> Bar centifolia (קוקטיילים)</h4>
+                            <span class="google-rating"><i class="fas fa-star"></i> 4.6</span>
+                        </div>
+                        <p class="restaurant-description">בר קוקטיילים יוקרתי ומפורסם בשינג'וקו, מומלץ לחובבי האלכוהול.</p>
+                        <div class="attraction-details">
+                            <span class="cost-info"><i class="fas fa-yen-sign"></i> 3,000¥ - 6,000¥</span>
+                            <span class="hours-of-operation"><i class="far fa-clock"></i> שעות פעילות: <strong>18:00 - 02:00</strong></span>
+                            <span class="restaurant-location"><i class="fas fa-map-marker-alt"></i> Shinjuku. <a href="#" onclick="event.stopPropagation(); scrollToDate('tokyo', '2024-04-19');">מופיע ביום 3</a></span>
+                        </div>
+                    </div>
+                </div>
+                
+                <hr style="border: 0; border-top: 1px solid var(--border-color); margin: 30px 0;">
+                
+                <h3><i class="fas fa-mountain"></i> האקונה - Hakone</h3>
+                <div class="itinerary-item" onclick="scrollToDate('hakone', '2024-04-23')">
+                    <div class="activity-content">
+                        <div class="activity-header">
+                            <h4><i class="fas fa-spa"></i> Tenzan onsen (מעיין חם)</h4>
+                            <span class="google-rating"><i class="fas fa-star"></i> 4.5</span>
+                        </div>
+                        <p class="restaurant-description">אונסן (מעיין חם) יפהפה ורגוע. <strong>חוויה מסורתית</strong>.</p>
+                        <div class="attraction-details">
+                            <span class="cost-info"><i class="fas fa-yen-sign"></i> 1,300¥</span>
+                            <span class="hours-of-operation"><i class="far fa-clock"></i> שעות פעילות: <strong>10:00 - 20:00</strong></span>
+                            <span class="restaurant-location"><i class="fas fa-map-marker-alt"></i> Yumotochaya, Hakone. <a href="#" onclick="event.stopPropagation(); scrollToDate('hakone', '2024-04-23');">מופיע ביום 7</a></span>
+                        </div>
+                    </div>
+                </div>
+                
+                <hr style="border: 0; border-top: 1px solid var(--border-color); margin: 30px 0;">
+                
+                <h3><i class="fas fa-fan"></i> קיוטו - Kyoto</h3>
+                <div class="itinerary-item" onclick="scrollToDate('kyoto', '2024-04-25')">
+                    <div class="activity-content">
+                        <div class="activity-header">
+                            <h4><i class="fas fa-utensils"></i> Kichi kichi omurice</h4>
+                            <span class="google-rating"><i class="fas fa-star"></i> 4.5</span>
+                        </div>
+                        <p class="restaurant-description">מסעדת אומ-רייס (חביתת אורז) המפורסמת. <strong>חובה להזמין מראש</strong>.</p>
+                        <div class="attraction-details">
+                            <span class="cost-info"><i class="fas fa-yen-sign"></i> 3,000¥ - 5,000¥</span>
+                            <span class="hours-of-operation"><i class="far fa-clock"></i> שעות פעילות: <strong>12:00-14:00, 17:00-21:00</strong></span>
+                            <span class="restaurant-location"><i class="fas fa-map-marker-alt"></i> קרוב לנהר, קיוטו. <a href="#" onclick="event.stopPropagation(); scrollToDate('kyoto', '2024-04-25');">מופיע ביום 9</a></span>
+                        </div>
+                    </div>
+                </div>
+                <div class="itinerary-item" onclick="scrollToDate('kyoto', '2024-04-27')">
+                    <div class="activity-content">
+                        <div class="activity-header">
+                            <h4><i class="fas fa-utensils"></i> Gyukatsu kyoto katsugyu (שניצל וואגיו)</h4>
+                            <span class="google-rating"><i class="fas fa-star"></i> 4.3</span>
+                        </div>
+                        <p class="restaurant-description">מסעדה המגישה <strong>שניצל בקר וואגיו</strong> עשוי חלקית, מוגש עם אבן חמה.</p>
+                        <div class="attraction-details">
+                            <span class="cost-info"><i class="fas fa-yen-sign"></i> 1,800¥ - 3,500¥</span>
+                            <span class="hours-of-operation"><i class="far fa-clock"></i> שעות פעילות: <strong>11:00 - 22:00</strong></span>
+                            <span class="restaurant-location"><i class="fas fa-map-marker-alt"></i> סניפים רבים בקיוטו. <a href="#" onclick="event.stopPropagation(); scrollToDate('kyoto', '2024-04-27');">מופיע ביום 11</a></span>
+                        </div>
+                    </div>
+                </div>
+                <div class="itinerary-item">
+                    <div class="activity-content">
+                        <div class="activity-header">
+                            <h4><i class="fas fa-utensils"></i> Maccha House (מאצ'ה)</h4>
+                            <span class="google-rating"><i class="fas fa-star"></i> 4.3</span>
+                        </div>
+                        <p class="restaurant-description">מקום מצוין לקינוחי <strong>מאצ'ה (תה ירוק)</strong>, כולל טירומיסו מאצ'ה מפורסם.</p>
+                        <div class="attraction-details">
+                            <span class="cost-info"><i class="fas fa-yen-sign"></i> 800¥ - 1,500¥</span>
+                            <span class="hours-of-operation"><i class="far fa-clock"></i> שעות פעילות: <strong>11:00 - 22:00</strong></span>
+                            <span class="restaurant-location"><i class="fas fa-map-marker-alt"></i> סניפים במרכז קיוטו.</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="itinerary-item" onclick="scrollToDate('kyoto', '2024-04-25')">
+                    <div class="activity-content">
+                        <div class="activity-header">
+                            <h4><i class="fas fa-utensils"></i> Wagyu Volcano (פונטוצ'ו)</h4>
+                            <span class="google-rating"><i class="fas fa-star"></i> 4.4</span>
+                        </div>
+                        <p class="restaurant-description">מסעדת יאקיניקו בפונטוצ'ו עם תפריטי טעימות איכותיים של <strong>בשר וואגיו</strong>.</p>
+                        <div class="attraction-details">
+                            <span class="cost-info"><i class="fas fa-yen-sign"></i> 6,000¥ - 12,000¥</span>
+                            <span class="hours-of-operation"><i class="far fa-clock"></i> שעות פעילות: <strong>17:00 - 23:00</strong></span>
+                            <span class="restaurant-location"><i class="fas fa-map-marker-alt"></i> Pontocho, Kyoto. <a href="#" onclick="event.stopPropagation(); scrollToDate('kyoto', '2024-04-25');">מופיע ביום 9</a></span>
+                        </div>
+                    </div>
+                </div>
+                <div class="itinerary-item">
+                    <div class="activity-content">
+                        <div class="activity-header">
+                            <h4><i class="fas fa-ice-cream"></i> Cremia Ice cream</h4>
+                            <span class="google-rating"><i class="fas fa-star"></i> 4.5</span>
+                        </div>
+                        <p class="restaurant-description">גלידה רכה ויוקרתית, מוגשת בגביע עוגייה דק.<strong>חובה לטעום</strong>.</p>
+                        <div class="attraction-details">
+                            <span class="cost-info"><i class="fas fa-yen-sign"></i> 500¥ - 700¥</span>
+                            <span class="hours-of-operation"><i class="far fa-clock"></i> שעות פעילות: <strong>משתנה</strong></span>
+                            <span class="restaurant-location"><i class="fas fa-map-marker-alt"></i> דוכנים ועגלות ברחבי קיוטו.</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="itinerary-item" onclick="scrollToDate('kyoto', '2024-04-26')">
+                    <div class="activity-content">
+                        <div class="activity-header">
+                            <h4><i class="fas fa-utensils"></i> Soba matsuba (אטריות סובה)</h4>
+                            <span class="google-rating"><i class="fas fa-star"></i> 4.3</span>
+                        </div>
+                        <p class="restaurant-description">מסעדה המתמחה במנות <strong>סובה</strong> טריות ומצוינות בתוך שוק נישיקי בקיוטו.</p>
+                        <div class="attraction-details">
+                            <span class="cost-info"><i class="fas fa-yen-sign"></i> 1,200¥ - 2,000¥</span>
+                            <span class="hours-of-operation"><i class="far fa-clock"></i> שעות פעילות: <strong>11:00 - 18:00</strong></span>
+                            <span class="restaurant-location"><i class="fas fa-map-marker-alt"></i> Nishiki Market, Kyoto. <a href="#" onclick="event.stopPropagation(); scrollToDate('kyoto', '2024-04-26');">מופיע ביום 10</a></span>
+                        </div>
+                    </div>
+                </div>
+                <div class="itinerary-item">
+                    <div class="activity-content">
+                        <div class="activity-header">
+                            <h4><i class="fas fa-utensils"></i> Hiro beef kyoto (בקר)</h4>
+                            <span class="google-rating"><i class="fas fa-star"></i> 4.5</span>
+                        </div>
+                        <p class="restaurant-description">מסעדה מצוינת המציעה מגוון מנות בקר איכותי, כולל טפניאקי ויאקיניקו.</p>
+                        <div class="attraction-details">
+                            <span class="cost-info"><i class="fas fa-yen-sign"></i> 5,000¥ - 10,000¥</span>
+                            <span class="hours-of-operation"><i class="far fa-clock"></i> שעות פעילות: <strong>17:00 - 23:00</strong></span>
+                            <span class="restaurant-location"><i class="fas fa-map-marker-alt"></i> מרכז קיוטו.</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="itinerary-item" onclick="scrollToDate('kyoto', '2024-04-26')">
+                    <div class="activity-content">
+                        <div class="activity-header">
+                            <h4><i class="fas fa-utensils"></i> Chao chao sanjo (גיוזה)</h4>
+                            <span class="google-rating"><i class="fas fa-star"></i> 4.4</span>
+                        </div>
+                        <p class="restaurant-description">מסעדה מצוינת לגיוזה (כיסונים) עם מגוון רחב של מילויים ורטבים.</p>
+                        <div class="attraction-details">
+                            <span class="cost-info"><i class="fas fa-yen-sign"></i> 1,500¥ - 3,000¥</span>
+                            <span class="hours-of-operation"><i class="far fa-clock"></i> שעות פעילות: <strong>17:00 - 02:00</strong></span>
+                            <span class="restaurant-location"><i class="fas fa-map-marker-alt"></i> Sanjo, Kyoto. <a href="#" onclick="event.stopPropagation(); scrollToDate('kyoto', '2024-04-26');">מופיע ביום 10</a></span>
+                        </div>
+                    </div>
+                </div>
+                <div class="itinerary-item" onclick="scrollToDate('kyoto', '2024-04-27')">
+                    <div class="activity-content">
+                        <div class="activity-header">
+                            <h4><i class="fas fa-utensils"></i> Kyoto Engine Ramen</h4>
+                            <span class="google-rating"><i class="fas fa-star"></i> 4.5</span>
+                        </div>
+                        <p class="restaurant-description">ראמן ייחודי שבו שמן שומשום רותח נשפך על המרק.</p>
+                        <div class="attraction-details">
+                            <span class="cost-info"><i class="fas fa-yen-sign"></i> 1,000¥ - 1,500¥</span>
+                            <span class="hours-of-operation"><i class="far fa-clock"></i> שעות פעילות: <strong>11:00 - 22:00</strong></span>
+                            <span class="restaurant-location"><i class="fas fa-map-marker-alt"></i> מרכז קיוטו. <a href="#" onclick="event.stopPropagation(); scrollToDate('kyoto', '2024-04-27');">מופיע ביום 11</a></span>
+                        </div>
+                    </div>
+                </div>
+                
+                <hr style="border: 0; border-top: 1px solid var(--border-color); margin: 30px 0;">
+                
+                <h3><i class="fas fa-peace"></i> הירושימה - Hiroshima</h3>
+                <div class="itinerary-item" onclick="scrollToDate('hiroshima', '2024-05-01')">
+                    <div class="activity-content">
+                        <div class="activity-header">
+                            <h4><i class="fas fa-utensils"></i> Okonomyaki - Omelet (Okonomimura)</h4>
+                            <span class="google-rating"><i class="fas fa-star"></i> 4.1</span>
+                        </div>
+                        <p class="restaurant-description">מרכז שלם המוקדש לאוקונומיאקי (Okonomiyaki) בסטייל <strong>הירושימה</strong> (שכבות).</p>
+                        <div class="attraction-details">
+                            <span class="cost-info"><i class="fas fa-yen-sign"></i> 1,500¥ - 2,500¥</span>
+                            <span class="hours-of-operation"><i class="far fa-clock"></i> שעות פעילות: <strong>11:00 - 22:00</strong></span>
+                            <span class="restaurant-location"><i class="fas fa-map-marker-alt"></i> Okonomimura, Hiroshima. <a href="#" onclick="event.stopPropagation(); scrollToDate('hiroshima', '2024-05-01');">מופיע ביום 15</a></span>
+                        </div>
+                    </div>
+                </div>
+                
+                <hr style="border: 0; border-top: 1px solid var(--border-color); margin: 30px 0;">
+                
+                 <h3><i class="fas fa-city"></i> קובה - Kobe</h3>
+                <div class="itinerary-item" onclick="scrollToDate('kobe', '2024-05-01')">
+                    <div class="activity-content">
+                        <div class="activity-header">
+                            <h4><i class="fas fa-utensils"></i> Kobe beef steak ken</h4>
+                            <span class="google-rating"><i class="fas fa-star"></i> 4.5</span>
+                        </div>
+                        <p class="restaurant-description">מסעדת סטייקים בקובה המתמחה ב<strong>בשר קובה</strong>.</p>
+                        <div class="attraction-details">
+                            <span class="cost-info"><i class="fas fa-yen-sign"></i> 5,000¥ - 15,000¥</span>
+                            <span class="hours-of-operation"><i class="far fa-clock"></i> שעות פעילות: <strong>11:00 - 22:00</strong></span>
+                            <span class="restaurant-location"><i class="fas fa-map-marker-alt"></i> Kobe (Sannomiya). <a href="#" onclick="event.stopPropagation(); scrollToDate('kobe', '2024-05-01');">מופיע ביום 15</a></span>
+                        </div>
+                    </div>
+                </div>
+
+                <hr style="border: 0; border-top: 1px solid var(--border-color); margin: 30px 0;">
+                
+                <h3><i class="fas fa-drum"></i> אוסקה - Osaka</h3>
+                <div class="itinerary-item" onclick="scrollToDate('osaka', '2024-05-04')">
+                    <div class="activity-content">
+                        <div class="activity-header">
+                            <h4><i class="fas fa-utensils"></i> Dekasan (סנדוויץ' וואגיו)</h4>
+                            <span class="google-rating"><i class="fas fa-star"></i> 4.3</span>
+                        </div>
+                        <p class="restaurant-description">חנות סנדוויצ'ים יוקרתיים המציעה <strong>סנדוויץ' קאטסו מבשר וואגיו</strong>.</p>
+                        <div class="attraction-details">
+                            <span class="cost-info"><i class="fas fa-yen-sign"></i> 3,000¥ - 6,000¥</span>
+                            <span class="hours-of-operation"><i class="far fa-clock"></i> שעות פעילות: <strong>11:00 - 18:00</strong></span>
+                            <span class="restaurant-location"><i class="fas fa-map-marker-alt"></i> Namba, Osaka. <a href="#" onclick="event.stopPropagation(); scrollToDate('osaka', '2024-05-04');">מופיע ביום 18</a></span>
+                        </div>
+                    </div>
+                </div>
+                <div class="itinerary-item" onclick="scrollToDate('osaka', '2024-05-03')">
+                    <div class="activity-content">
+                        <div class="activity-header">
+                            <h4><i class="fas fa-utensils"></i> Teppanzin Osaka (טפניאקי)</h4>
+                            <span class="google-rating"><i class="fas fa-star"></i> 4.4</span>
+                        </div>
+                        <p class="restaurant-description">מסעדה מומלצת לטפניאקי (צלייה על פלטה חמה) עם אופציות בשר.</p>
+                        <div class="attraction-details">
+                            <span class="cost-info"><i class="fas fa-yen-sign"></i> 4,000¥ - 8,000¥</span>
+                            <span class="hours-of-operation"><i class="far fa-clock"></i> שעות פעילות: <strong>17:00 - 23:00</strong></span>
+                            <span class="restaurant-location"><i class="fas fa-map-marker-alt"></i> Namba/Dotonbori. <a href="#" onclick="event.stopPropagation(); scrollToDate('osaka', '2024-05-03');">מופיע ביום 17</a></span>
+                        </div>
+                    </div>
+                </div>
+                <div class="itinerary-item">
+                    <div class="activity-content">
+                        <div class="activity-header">
+                            <h4><i class="fas fa-cheese"></i> Rikuros (עוגת גבינה)</h4>
+                            <span class="google-rating"><i class="fas fa-star"></i> 4.4</span>
+                        </div>
+                        <p class="restaurant-description">חנות עוגות גבינה מפורסמת, ידועה בעוגות <strong>גבינה אווריריות</strong> הנאפות במקום.</p>
+                        <div class="attraction-details">
+                            <span class="cost-info"><i class="fas fa-yen-sign"></i> 700¥ - 1,500¥</span>
+                            <span class="hours-of-operation"><i class="far fa-clock"></i> שעות פעילות: <strong>9:00 - 21:00</strong></span>
+                            <span class="restaurant-location"><i class="fas fa-map-marker-alt"></i> Namba, Osaka.</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="itinerary-item" onclick="scrollToDate('osaka', '2024-05-02')">
+                    <div class="activity-content">
+                        <div class="activity-header">
+                            <h4><i class="fas fa-utensils"></i> Maguroya kurogin (סושי)</h4>
+                            <span class="google-rating"><i class="fas fa-star"></i> 4.3</span>
+                        </div>
+                        <p class="restaurant-description">מסעדת סושי טרי ומצוין, קרובה לאזור נאמבה/דוטונבורי.</p>
+                        <div class="attraction-details">
+                            <span class="cost-info"><i class="fas fa-yen-sign"></i> 2,000¥ - 4,000¥</span>
+                            <span class="hours-of-operation"><i class="far fa-clock"></i> שעות פעילות: <strong>11:00 - 23:00</strong></span>
+                            <span class="restaurant-location"><i class="fas fa-map-marker-alt"></i> Namba, Osaka. <a href="#" onclick="event.stopPropagation(); scrollToDate('osaka', '2024-05-02');">מופיע ביום 16</a></span>
+                        </div>
+                    </div>
+                </div>
+                <div class="itinerary-item">
+                    <div class="activity-content">
+                        <div class="activity-header">
+                            <h4><i class="fas fa-bread-slice"></i> MelonPan (לחם מלון)</h4>
+                            <span class="google-rating"><i class="fas fa-star"></i> 4.4</span>
+                        </div>
+                        <p class="restaurant-description">מאפה יפני קלאסי ומתוק, בעל צורה המזכירה מלון. <strong>מומלץ לטעימה מהירה</strong>.</p>
+                        <div class="attraction-details">
+                            <span class="cost-info"><i class="fas fa-yen-sign"></i> 250¥ - 500¥</span>
+                            <span class="hours-of-operation"><i class="far fa-clock"></i> שעות פעילות: <strong>משתנה</strong></span>
+                            <span class="restaurant-location"><i class="fas fa-map-marker-alt"></i> דוכנים בדוטונבורי ובנאמבה.</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="itinerary-item">
+                    <div class="activity-content">
+                        <div class="activity-header">
+                            <h4><i class="fas fa-cheese"></i> Ten Yen coin (טוסט)</h4>
+                            <span class="google-rating"><i class="fas fa-star"></i> 4.1</span>
+                        </div>
+                        <p class="restaurant-description">מאפה גבינה מומס בצורת מטבע 10 ין. <strong>טרנד אינסטגרמי</strong>. נמצא בדוטונבורי.</p>
+                        <div class="attraction-details">
+                            <span class="cost-info"><i class="fas fa-yen-sign"></i> 700¥ - 1,000¥</span>
+                            <span class="hours-of-operation"><i class="far fa-clock"></i> שעות פעילות: <strong>10:00 - 21:00</strong></span>
+                            <span class="restaurant-location"><i class="fas fa-map-marker-alt"></i> Dotonbori.</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="itinerary-item">
+                    <div class="activity-content">
+                        <div class="activity-header">
+                            <h4><i class="fas fa-cheese"></i> Pablo cheese tart (טארט גבינה)</h4>
+                            <span class="google-rating"><i class="fas fa-star"></i> 4.3</span>
+                        </div>
+                        <p class="restaurant-description">טארט גבינה יפני מפורסם, מוגש בשתי דרגות אפייה: רך או אפוי היטב.</p>
+                        <div class="attraction-details">
+                            <span class="cost-info"><i class="fas fa-yen-sign"></i> 850¥ - 1,500¥</span>
+                            <span class="hours-of-operation"><i class="far fa-clock"></i> שעות פעילות: <strong>10:00 - 21:00</strong></span>
+                            <span class="restaurant-location"><i class="fas fa-map-marker-alt"></i> Namba, Osaka.</span>
+                        </div>
+                    </div>
+                </div>
+                
+            </section>
+            
+            <section id="transportation" class="content-section">
+                <h2><i class="fas fa-train"></i> תחבורה והתניידות ביפן</h2>
+                <div class="info-box">
+                    <h3>כרטיסים ו-Passes</h3>
+                    <ul>
+                        <li><strong>שינקנסן (Shinkansen):</strong> לנסיעות ארוכות בין ערים. מכיוון שלא נרכש JR Pass, יש לרכוש כרטיסים רגילים. מומלץ להשתמש בקו <strong>Nozomi</strong> המהיר ביותר.</li>
+                        <li><strong>כרטיסי IC (Suica/Pasmo):</strong> מומלץ לרכוש כרטיס נטען לתשלום קל ומהיר ברכבות המקומיות, במטרו ובאוטובוסים.</li>
+                        <li><strong>Hakone Free Pass:</strong> מומלץ לרכוש כרטיס זה להאקונה המכסה את כל אמצעי התחבורה ב"לולאה" (רכבל, ספינה, אוטובוס).</li>
+                    </ul>
+                </div>
+                <div class="info-box">
+                    <h3>אמצעי תחבורה מרכזיים לפי עיר</h3>
+                    <ul>
+                        <li><strong>טוקיו:</strong> שילוב של <strong>JR (קו Yamanote) ומטרו</strong> (Tokyo Metro ו-Toei).</li>
+                        <li><strong>האקונה:</strong> אוטובוסים, רכבלים, פוניקולר ו"ספינת הפיראטים" (מכוסה ב-Hakone Free Pass).</li>
+                        <li><strong>קיוטו:</strong> התניידות בעיקר באמצעות <strong>אוטובוסים</strong>. ניתן לרכוש כרטיס יום לאוטובוס אם מתכננים נסיעות רבות.</li>
+                        <li><strong>אוסקה:</strong> שילוב של <strong>מטרו ו-JR</strong> (למשל, ל-USJ).</li>
+                    </ul>
+                </div>
+                <div class="info-box">
+                    <h3>ניווט וטיפים</h3>
+                    <ul>
+                        <li><strong>Google Maps:</strong> הוא הכלי החשוב ביותר. הוא מדויק מאוד ביפן וכולל זמני רכבות מדויקים, מסלולי אוטובוסים ועלויות.</li>
+                        <li><strong>דייקנות:</strong> הרכבות והאוטובוסים ביפן <strong>מדויקים עד השנייה</strong>. הקפידו להגיע לרציף בזמן.</li>
+                        <li><strong>שיאנושי:</strong> הרכבות הן לרוב שקטות מאוד. הימנעו משיחות טלפון או דיבורים רועשים.</li>
+                    </ul>
+                </div>
+            </section>
+        
+        </main>
+        
+        <aside class="sidebar-recommendations">
+            <h3><i class="fas fa-star"></i> המלצות לקניות</h3>
+            <div id="shopping-recommendations">
+            </div>
+        </aside>
+        
+    </div>
+    
+    <script>
+        // ==================== JS FUNCTIONS V32.2 (FIXES) ====================
+        
+        // Global references for sidebars
+        const dynamicInfoDiv = document.getElementById('dynamic-info');
+        const shoppingRecsDiv = document.getElementById('shopping-recommendations');
+
+        // Function to expand/collapse day content
+        function toggleDayContent(header) {
+            const content = header.nextElementSibling;
+            const isExpanded = header.getAttribute('aria-expanded') === 'true';
+            const icon = header.querySelector('.collapse-icon');
+
+            // Collapse all other expanded sections in the same parent
+            document.querySelectorAll('.content-section.active .day-header.expanded').forEach(otherHeader => {
+                if (otherHeader !== header) {
+                    const otherContent = otherHeader.nextElementSibling;
+                    otherContent.style.maxHeight = 0;
+                    otherHeader.setAttribute('aria-expanded', 'false');
+                    otherHeader.classList.remove('expanded');
+                    const otherIcon = otherHeader.querySelector('.collapse-icon');
+                    if(otherIcon) otherIcon.classList.replace('fa-angle-up', 'fa-angle-down');
+                }
+            });
+
+            if (isExpanded) {
+                // Collapse the current one
+                content.style.maxHeight = 0;
+                header.setAttribute('aria-expanded', 'false');
+                header.classList.remove('expanded');
+                if(icon) icon.classList.replace('fa-angle-up', 'fa-angle-down');
+            } else {
+                // Expand the current one
+                content.style.maxHeight = content.scrollHeight + "px";
+                header.setAttribute('aria-expanded', 'true');
+                header.classList.add('expanded');
+                if(icon) icon.classList.replace('fa-angle-down', 'fa-angle-up');
+            }
+        }
+        
+        // Function to switch between main tabs (Home, Tokyo, Food, etc.)
+        function showTab(tabName, cityName, btn) {
+            // 1. Handle Nav Button Active State
+            document.querySelectorAll('.nav-tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            if (btn) {
+                btn.classList.add('active');
+            } else { 
+                // If btn is null (default load), find the 'home' tab and activate it
+                const defaultBtn = document.querySelector(`.nav-tab[onclick*="'${tabName}'"]`);
+                if (defaultBtn) defaultBtn.classList.add('active');
+            }
+            
+            // 2. Handle Content Switching
+            document.querySelectorAll('.content-section').forEach(section => {
+                section.classList.remove('active');
+            });
+            const targetSection = document.getElementById(tabName);
+            if (targetSection) {
+                targetSection.classList.add('active');
+            }
+            
+            // 3. Handle Layout for Timeline
+            const mainLayout = document.querySelector('.main-layout');
+            if (tabName === 'timeline') {
+                mainLayout.classList.add('timeline-active');
+            } else {
+                mainLayout.classList.remove('timeline-active');
+            }
+            
+            // 4. Update Sidebars
+            updateSidebar(tabName, cityName);
+        }
+        
+        // FIX: ScrollToDate function to handle both tab switching and day expansion
+        function scrollToDate(tabName, dateId) {
+            const targetTab = document.querySelector(`.nav-tab[data-city="${tabName}"]`);
+            if (targetTab) {
+                // 1. Switch to the correct city tab
+                showTab(tabName, targetTab.innerText, targetTab);
+            }
+            
+            const targetId = `day-${tabName}-${dateId}`;
+            
+            // Give time for the main content section to become visible
+            setTimeout(() => {
+                const targetHeader = document.getElementById(targetId);
+                if (targetHeader) {
+                    // 2. Expand the target day's content if it's not already expanded
+                    if (targetHeader.getAttribute('aria-expanded') === 'false') {
+                        toggleDayContent(targetHeader);
+                        // Recalculate max-height after expanding/collapsing others
+                        const content = targetHeader.nextElementSibling;
+                        if(content && content.style.maxHeight === '0px') {
+                             content.style.maxHeight = content.scrollHeight + "px";
+                        }
+                    }
+                    
+                    // 3. Scroll to the expanded header
+                    targetHeader.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            }, 150); // Increased timeout slightly for better stability
+        }
+
+        
+        // Sidebar logic (V32.0 - FIXING DUPLICATION)
+        function updateSidebar(tabName, cityName) {
+            let hotelInfo = '';
+            let tipsContent = '';
+            let weather = '';
+            let shoppingContent = ''; // The content without the <h3> title
+
+            switch(tabName) {
+                case 'home':
+                case 'timeline':
+                case 'food':
+                case 'transportation':
+                    hotelInfo = `<div class="widget-item">ברוכים הבאים!</div><div class="widget-item">השתמשו בתפריט הראשי כדי לנווט.</div>`;
+                    shoppingContent = `<div class="widget-item sidebar-tip">בחרו עיר מהתפריט הראשי כדי לקבל המלצות קניות ספציפיות ליעד.</div>`;
+                    break;
+                case 'tokyo':
+                    hotelInfo = ` 
+                        <div class="widget-item"><i class="fas fa-hotel"></i> <b>מלון:</b> Hotel Sunroute Ginza</div>
+                        <div class="widget-item"><i class="fas fa-calendar-alt"></i> <b>תאריכים:</b> 17/4 - 23/4</div>
+                        <div class="widget-item"><i class="fas fa-map-marker-alt"></i> <b>מיקום:</b> גינזה (Ginza)</div>
+                        <div class="widget-item"><i class="fas fa-link"></i> <a href="https://www.google.com/maps/search/?api=1&query=Hotel+Sunroute+Ginza" target="_blank" class="hotel-link">ניווט למלון</a></div>
+                    `;
+                    tipsContent = `
+                        <div class="widget-item sidebar-tip"><i class="fas fa-subway"></i> המלון קרוב לתחנת Takaracho. השתמשו בקווי המטרו המקומיים (Ginza/Marunouchi).</div>
+                        <div class="widget-item sidebar-tip"><i class="fas fa-umbrella"></i> אם אתם עושים משהו מחוץ למסלול בטוקיו, תכננו זאת סביב קווי המטרו הפנימיים.</div>
+                    `;
+                    weather = '<div class="widget-item"><i class="fas fa-cloud-sun"></i> <b>מזג אוויר כללי:</b> 17°C - 24°C | בהיר/מעונן</div>';
+                    shoppingContent = `
+                         <ul>
+                             <li class="widget-item"><i class="fas fa-shopping-bag"></i> <b>אקיהברה:</b> אלקטרוניקה, מנגה, אנימה ומשחקים.</li>
+                             <li class="widget-item"><i class="fas fa-shopping-bag"></i> <b>האראג'וקו:</b> אופנת רחוב צעירה ומזכרות פופיות.</li>
+                             <li class="widget-item"><i class="fas fa-shopping-bag"></i> <b>גינזה:</b> מותגי יוקרה וחנויות דגל.</li>
+                        </ul>
+                    `;
+                    break;
+                case 'hakone':
+                    hotelInfo = `
+                        <div class="widget-item"><i class="fas fa-hotel"></i> <b>מלון:</b> Hakone Kowakien Hotel</div>
+                        <div class="widget-item"><i class="fas fa-calendar-alt"></i> <b>תאריכים:</b> 23/4 - 24/4</div>
+                        <div class="widget-item"><i class="fas fa-map-marker-alt"></i> <b>מיקום:</b> קוואקידאני (Kowakidani)</div>
+                        <div class="widget-item"><i class="fas fa-link"></i> <a href="https://www.google.com/maps/search/?api=1&query=MIRU+KYOTO+NISHIKI" target="_blank" class="hotel-link">ניווט למלון</a></div>
+                    `;
+                    tipsContent = `
+                        <div class="widget-item sidebar-tip"><i class="fas fa-ticket-alt"></i> מומלץ לרכוש Hakone Free Pass המכסה את כל התחבורה ב"לולאה".</div>
+                        <div class="widget-item sidebar-tip"><i class="fas fa-mountain"></i> קחו בחשבון שבאזור הר אוואקודאני עשוי להיות ריח גופרית חזק.</div>
+                    `;
+                    weather = '<div class="widget-item"><i class="fas fa-sun"></i> <b>מזג אוויר כללי:</b> 15°C - 20°C | שמשי, קריר יותר</div>';
+                    shoppingContent = `
+                         <ul>
+                             <li class="widget-item"><i class="fas fa-candy-cane"></i> <b>אודאווארה:</b> חנויות מזכרות וממתקים מקומיים.</li>
+                             <li class="widget-item"><i class="fas fa-egg"></i> <b>אוואקודאני:</b> קנו ביצים שחורות ("ביצי חיים ארוכים").</li>
+                        </ul>
+                    `;
+                    break;
+                case 'kyoto':
+                    hotelInfo = `
+                        <div class="widget-item"><i class="fas fa-hotel"></i> <b>מלון קיוטו:</b> Miru Kyoto Nishiki</div>
+                        <div class="widget-item"><i class="fas fa-calendar-alt"></i> <b>תאריכים:</b> 24/4 - 28/4</div>
+                        <div class="widget-item"><i class="fas fa-map-marker-alt"></i> <b>מיקום:</b> מרכז העיר</div>
+                        <div class="widget-item"><i class="fas fa-link"></i> <a href="https://www.google.com/maps/search/?api=1&query=MIRU+KYOTO+NISHIKI" target="_blank" class="hotel-link">ניווט למלון קיוטו</a></div>
+                    `;
+                    tipsContent = `
+                        <div class="widget-item sidebar-tip"><i class="fas fa-bus"></i> קיוטו מסתמכת הרבה על אוטובוסים. רכישת כרטיס יום לאוטובוס עשויה להיות משתלמת.</div>
+                        <div class="widget-item sidebar-tip"><i class="fas fa-mask"></i> בגיוון, היו מכבדים כלפי גיישות. אין לצלם אותן ללא רשות.</div>
+                    `;
+                    weather = '<div class="widget-item"><i class="fas fa-cloud-sun"></i> <b>מזג אוויר כללי:</b> 19°C - 26°C | מעונן, גשם קל בהתחלה</div>';
+                    shoppingContent = `
+                         <ul>
+                             <li class="widget-item"><i class="fas fa-shopping-bag"></i> <b>שוק נישיקי:</b> אוכל רחוב, ממתקים, ומוצרי מטבח יפניים.</li>
+                             <li class="widget-item"><i class="fas fa-fan"></i> <b>גיוון/סאנין-זאקה:</b> מזכרות מסורתיות, מאצ'ה, מניפות.</li>
+                        </ul>
+                    `;
+                    break;
+                case 'hiroshima':
+                    hotelInfo = `
+                        <div class="widget-item"><i class="fas fa-hotel"></i> <b>מלון:</b> Daiwa Roynet Hotel Hiroshima-Ekimae</div>
+                        <div class="widget-item"><i class="fas fa-calendar-alt"></i> <b>תאריכים:</b> 28/4 - 30/4</div>
+                        <div class="widget-item"><i class="fas fa-map-marker-alt"></i> <b>מיקום:</b> ליד תחנת הרכבת</div>
+                        <div class="widget-item"><i class="fas fa-link"></i> <a href="http://googleusercontent.com/maps.google.com/9" target="_blank" class="hotel-link">ניווט למלון</a></div>
+                    `;
+                    tipsContent = `
+                        <div class="widget-item sidebar-tip"><i class="fas fa-ferry"></i> המעבורת למיאג'ימה של JR דורשת תשלום קטן מעבר למעבורת רגילה.</div>
+                        <div class="widget-item sidebar-tip"><i class="fas fa-street-view"></i> השתמשו ברכבות החשמליות (Streetcars) להתניידות קלה בעיר.</div>
+                    `;
+                    weather = '<div class="widget-item"><i class="fas fa-cloud-sun-rain"></i> <b>מזג אוויר כללי:</b> 18°C - 22°C | מעונן, סיכוי לגשם</div>';
+                    shoppingContent = `
+                         <ul>
+                             <li class="widget-item"><i class="fas fa-utensils"></i> <b>Okonomimura:</b> חוויה קולינרית של אוקונומיאקי.</li>
+                             <li class="widget-item"><i class="fas fa-cookie-bite"></i> <b>מיאג'ימה:</b> מאפים מקומיים (Momiji Manju).</li>
+                        </ul>
+                    `;
+                    break;
+                case 'kobe':
+                     hotelInfo = `
+                        <div class="widget-item"><i class="fas fa-hotel"></i> <b>מלון:</b> Kobe Meriken Park Oriental Hotel</div>
+                        <div class="widget-item"><i class="fas fa-calendar-alt"></i> <b>תאריכים:</b> 30/4 - 1/5</div>
+                        <div class="widget-item"><i class="fas fa-map-marker-alt"></i> <b>מיקום:</b> נמל קובה</div>
+                        <div class="widget-item"><i class="fas fa-link"></i> <a href="https://www.google.com/maps/search/?api=1&query=MIRU+KYOTO+NISHIKI" target="_blank" class="hotel-link">ניווט למלון</a></div>
+                    `;
+                    tipsContent = `
+                        <div class="widget-item sidebar-tip"><i class="fas fa-steak"></i> קובה ידועה בבקר המשובח שלה - כדאי לנסות ארוחת צהריים/ערב של בשר קובה.</div>
+                        <div class="widget-item sidebar-tip"><i class="fas fa-anchor"></i> נמל מריכן (Meriken Park) הוא מקום יפהפה לשוטט בו.</div>
+                    `;
+                    weather = '<div class="widget-item"><i class="fas fa-cloud-sun"></i> <b>מזג אוויר כללי:</b> 20°C - 21°C | מעונן/בהיר</div>';
+                    shoppingContent = `
+                         <ul>
+                             <li class="widget-item"><i class="fas fa-utensils"></i> <b>צ'יינה טאון:</b> מאכלי רחוב סיניים-יפניים.</li>
+                             <li class="widget-item"><i class="fas fa-shopping-bag"></i> <b>אזור סאן-נומייה:</b> קניות מודרניות.</li>
+                        </ul>
+                    `;
+                    break;
+                case 'osaka':
+                    hotelInfo = `
+                        <div class="widget-item"><i class="fas fa-hotel"></i> <b>מלון:</b> Hotel Forza Osaka Namba Dotonbori</div>
+                        <div class="widget-item"><i class="fas fa-calendar-alt"></i> <b>תאריכים:</b> 1/5 - 5/5</div>
+                        <div class="widget-item"><i class="fas fa-map-marker-alt"></i> <b>מיקום:</b> נאמבה/דוטונבורי</div>
+                        <div class="widget-item"><i class="fas fa-link"></i> <a href="https://www.google.com/maps/search/?api=1&query=MIRU+KYOTO+NISHIKI" target="_blank" class="hotel-link">ניווט למלון</a></div>
+                    `;
+                    tipsContent = `
+                        <div class="widget-item sidebar-tip"><i class="fas fa-drum"></i> אוסקה היא בירת האוכל של יפן, נסו כמה שיותר אוכל רחוב בדוטונבורי!</div>
+                        <div class="widget-item sidebar-tip"><i class="fas fa-ticket-alt"></i> אם הולכים ל-USJ, קנו את ה-Express Pass מראש (חובה).</div>
+                    `;
+                    weather = '<div class="widget-item"><i class="fas fa-sun"></i> <b>מזג אוויר כללי:</b> 21°C - 25°C | בהיר/מעונן</div>';
+                    shoppingContent = `
+                         <ul>
+                             <li class="widget-item"><i class="fas fa-shopping-bag"></i> <b>נאמבה/שינסאיבאשי:</b> קניות ובילויים.</li>
+                             <li class="widget-item"><i class="fas fa-robot"></i> <b>דנדן טאון (Nipponbashi):</b> אזור אלקטרוניקה ואנימה קטן יותר.</li>
+                        </ul>
+                    `;
+                    break;
+                default:
+                    hotelInfo = '<div class="widget-item">בחרו יעד מהתפריט למעלה.</div>';
+                    tipsContent = '';
+                    weather = '';
+                    shoppingContent = `<div class="widget-item sidebar-tip">המלצות קניות רלוונטיות לעיר הפעילה כרגע. בחרו עיר כדי לראות את ההמלצות.</div>`;
+            }
+
+            dynamicInfoDiv.innerHTML = hotelInfo + weather + tipsContent;
+            // FIX: Removed the duplicate <h3> tag. The static H3 is now in the HTML.
+            shoppingRecsDiv.innerHTML = shoppingContent; 
+        }
+        
+        // פונקציה שתפעל בהטענת הדף
+        document.addEventListener('DOMContentLoaded', () => {
+             // Default to home tab
+             showTab('home', 'ראשי', null); 
+             
+             // Ensure all day contents are initially collapsed 
+             document.querySelectorAll('.day-content').forEach(content => {
+                 content.style.maxHeight = '0';
+             });
+             document.querySelectorAll('.day-header').forEach(header => {
+                 header.setAttribute('aria-expanded', 'false');
+                 header.classList.remove('expanded');
+                 const icon = header.querySelector('.collapse-icon');
+                 if(icon) icon.classList.replace('fa-angle-up', 'fa-angle-down');
+             });
+        });
+    </script>
+</body>
+</html>
